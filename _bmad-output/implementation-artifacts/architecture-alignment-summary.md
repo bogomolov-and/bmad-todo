@@ -43,7 +43,7 @@
 | Conventional Commits | Git workflow | **Met** (team practice + README) |
 | **ESLint `lint` target on `api`** | CI runs `lint` for affected apps | **Met** — `apps/api/eslint.config.mjs`, **`lint`** in `apps/api/project.json`, root **`npm run lint`** runs **`web`** + **`api`**. |
 | **MSW** for hook/API mocking in `web` tests | Test strategy (“preferred”) | **Met** — `apps/web/src/test/handlers.ts`, `msw-server.ts`, **`vitest-setup.ts`** lifecycle, example **`use-create-todo.spec.tsx`**. |
-| **OpenAPI** from Fastify schemas | API doc phased plan (“after CRUD stabilizes”) | **Not implemented** (explicitly post-MVP phase in architecture). |
+| **OpenAPI** from Fastify schemas | API doc phased plan (“after CRUD stabilizes”) | **Met** — Story **5-3**: **`@fastify/swagger`** + **`@fastify/swagger-ui`** in **`apps/api/src/app/app.ts`**, Zod-derived schemas in **`apps/api/src/openapi/route-schemas.ts`**, gating in **`apps/api/src/lib/openapi-enabled.ts`**, UI/spec at **`/api/docs`** / **`/api/docs/json`**; tests in **`apps/api/src/openapi/openapi.spec.ts`**. |
 | **Nightly** full test + E2E sweep | CI gates (“optional nightly”) | **Not implemented** — only PR/push `ci.yml`. *Optional per architecture.* |
 | **@axe-core/react** in Vitest | Accessibility (alternative to vitest-axe) | **N/A** — **vitest-axe** used; architecture allows either. |
 | Auth, rate limits, Redis, public OpenAPI portal | Deferred / post-MVP in architecture | **Out of scope** (see §3). |
@@ -67,7 +67,6 @@ Confirmed in [`mvp-release-readiness.md`](./mvp-release-readiness.md) §3.
 
 | Item | Why it is not a defect |
 |------|-------------------------|
-| OpenAPI / Swagger | Architecture defers to **after CRUD stabilizes**; contract covered by README + tests. |
 | MSW | **In repo** (Story **5-2**); RTL specs may still use **`fetch`** mocks where convenient. |
 | Nightly CI workflow | **Optional** in architecture. |
 | `@react/react` axe wrapper | **vitest-axe** satisfies the same acceptance intent. |
@@ -82,7 +81,7 @@ Use this as seed material when you run **create-epics** / **correct-course** —
 
 1. **Developer experience:** extend **`package.json` scripts** (already added: `dev`, `dev:stack`, `test:*`, `check`, Prisma helpers); optional **Nx run targets** or **concurrently**-based variants if `run-many serve` is not enough on some shells.  
 2. **MSW** baseline for `apps/web` query-hook tests — **Done** (Story **`5-2`**).  
-3. **OpenAPI** generation from Zod/Fastify (`@fastify/swagger` + publish pipeline) per API documentation phased plan — tracked as Story **`5-3`** (`5-3-expose-openapi-docs-for-fastify-api.md`).  
+3. **OpenAPI** — **Done** (Story **`5-3`**): **`@fastify/swagger`** + **`@fastify/swagger-ui`**, **`openapi-enabled.ts`**, **`openapi/route-schemas.ts`**, **`/api/docs`**. Optional follow-up: hardened public portal, auth on docs, or publish pipeline beyond the repo.  
 4. **Nightly** workflow (full `nx` graph test + E2E against Compose) per optional CI gate.  
 5. **npm audit / supply chain** chore or Dependabot policy (called out as known issue in MVP readiness).  
 6. **ESLint on `api`:** **Done** (Story **`5-1`**) — `apps/api/eslint.config.mjs` + Nx **`lint`**; same pattern as **`web`**.

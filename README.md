@@ -72,6 +72,8 @@ npx prisma generate --config=apps/api/prisma.config.ts
 
 **CORS:** the API allowlists browser origins from **`CORS_ORIGINS`** (see [`.env.example`](./.env.example)). Defaults include the Vite dev origin **`http://localhost:4200`**. Details: **`apps/api/README.md`**.
 
+**OpenAPI:** when enabled, Swagger UI and the raw spec are at **`/api/docs`** and **`/api/docs/json`** on the API origin. Production defaults to **off** unless **`OPENAPI_ENABLED=true`**. See [**OpenAPI (Swagger)**](./apps/api/README.md#openapi-swagger) in **`apps/api/README.md`**.
+
 ## Common Nx commands
 
 | Command | Description |

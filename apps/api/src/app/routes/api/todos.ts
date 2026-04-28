@@ -1,6 +1,14 @@
 import { FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
 import { getPrisma } from '../../../lib/prisma';
+import {
+  createTodoBody,
+  deleteTodoResponse200,
+  listTodosResponse200,
+  patchTodoBodySchema,
+  singleTodoResponse200,
+  todoIdParams,
+} from '../../../openapi/route-schemas';
 import { createTodo, listTodos, removeTodoById, updateTodoById } from '../../../services/todos.service';
 import {
   todoCreateBodySchema,
@@ -17,7 +25,14 @@ function firstZodIssueMessage(error: ZodError): string {
 }
 
 export default async function todoRoutes(fastify: FastifyInstance) {
-  fastify.get('/todos', async (request) => {
+  fastify.get(
+    '/todos',
+    {
+      schema: {
+        response: { 200: listTodosResponse200 },
+      },
+    },
+    async (request) => {
     const prisma = getPrisma();
     const data = await listTodos(prisma);
     const parsed = todoListResponseSchema.safeParse(data);
@@ -29,9 +44,18 @@ export default async function todoRoutes(fastify: FastifyInstance) {
       throw fastify.httpErrors.internalServerError();
     }
     return { data: parsed.data };
-  });
+  },
+  );
 
-  fastify.post('/todos', async (request, reply) => {
+  fastify.post(
+    '/todos',
+    {
+      schema: {
+        body: createTodoBody,
+        response: { 201: singleTodoResponse200 },
+      },
+    },
+    async (request, reply) => {
     const bodyParsed = todoCreateBodySchema.safeParse(request.body);
     if (!bodyParsed.success) {
       throw fastify.httpErrors.badRequest(firstZodIssueMessage(bodyParsed.error));
@@ -54,9 +78,19 @@ export default async function todoRoutes(fastify: FastifyInstance) {
     });
 
     return reply.code(201).send({ data: parsed.data });
-  });
+  },
+  );
 
-  fastify.patch('/todos/:id', async (request, reply) => {
+  fastify.patch(
+    '/todos/:id',
+    {
+      schema: {
+        params: todoIdParams,
+        body: patchTodoBodySchema,
+        response: { 200: singleTodoResponse200 },
+      },
+    },
+    async (request, reply) => {
     const rawId = (request.params as { id: string })['id'];
     const idParsed = z.uuid().safeParse(rawId);
     if (!idParsed.success) {
@@ -89,9 +123,18 @@ export default async function todoRoutes(fastify: FastifyInstance) {
     });
 
     return reply.send({ data: parsed.data });
-  });
+  },
+  );
 
-  fastify.delete('/todos/:id', async (request, reply) => {
+  fastify.delete(
+    '/todos/:id',
+    {
+      schema: {
+        params: todoIdParams,
+        response: { 200: deleteTodoResponse200 },
+      },
+    },
+    async (request, reply) => {
     const rawId = (request.params as { id: string })['id'];
     const idParsed = z.uuid().safeParse(rawId);
     if (!idParsed.success) {
@@ -110,5 +153,6 @@ export default async function todoRoutes(fastify: FastifyInstance) {
     });
 
     return reply.send({ data: null });
-  });
+  },
+  );
 }

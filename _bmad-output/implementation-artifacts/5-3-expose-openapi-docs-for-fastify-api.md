@@ -1,6 +1,6 @@
 # Story 5.3: Expose OpenAPI docs for the Fastify API
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -36,18 +36,18 @@ so that **the HTTP contract stays discoverable without hand-maintaining a second
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Dependencies** (AC: 1, 8)
-  - [ ] Add **`@fastify/swagger`** and **`@fastify/swagger-ui`**; resolve peer warnings; update lockfile.
-- [ ] **AC2 — Zod → JSON Schema bridge** (AC: 2, 4)
-  - [ ] Introduce a small module (e.g. `src/openapi/` or next to `todo.schemas.ts`) that exports JSON Schema fragments / route `schema` objects built from **`todo.schemas`** (+ envelopes).
-- [ ] **AC3 — Register plugins + gating** (AC: 3, 5, 8)
-  - [ ] Wire registration in **`app.ts`** (or plugin); implement env gating; confirm **`main.ts`** / deploy path defaults safe for prod.
-- [ ] **AC4 — Route schemas** (AC: 4, 5)
-  - [ ] Attach **`schema`** to todo + health routes (or equivalent swagger route definitions) so generated spec lists operations and bodies/responses.
-- [ ] **AC5 — Tests** (AC: 6, 8)
-  - [ ] Add **`fastify.inject`** coverage for spec route(s) enabled vs disabled.
-- [ ] **AC6 — README + alignment** (AC: 7, 8)
-  - [ ] Update **`apps/api/README.md`**, **`architecture-alignment-summary.md`**, and a short pointer in root **`README.md`** if helpful.
+- [x] **AC1 — Dependencies** (AC: 1, 8)
+  - [x] Add **`@fastify/swagger`** and **`@fastify/swagger-ui`**; resolve peer warnings; update lockfile.
+- [x] **AC2 — Zod → JSON Schema bridge** (AC: 2, 4)
+  - [x] Introduce a small module (e.g. `src/openapi/` or next to `todo.schemas.ts`) that exports JSON Schema fragments / route `schema` objects built from **`todo.schemas`** (+ envelopes).
+- [x] **AC3 — Register plugins + gating** (AC: 3, 5, 8)
+  - [x] Wire registration in **`app.ts`** (or plugin); implement env gating; confirm **`main.ts`** / deploy path defaults safe for prod.
+- [x] **AC4 — Route schemas** (AC: 4, 5)
+  - [x] Attach **`schema`** to todo + health routes (or equivalent swagger route definitions) so generated spec lists operations and bodies/responses.
+- [x] **AC5 — Tests** (AC: 6, 8)
+  - [x] Add **`fastify.inject`** coverage for spec route(s) enabled vs disabled.
+- [x] **AC6 — README + alignment** (AC: 7, 8)
+  - [x] Update **`apps/api/README.md`**, **`architecture-alignment-summary.md`**, and a short pointer in root **`README.md`** if helpful.
 
 ## Dev Notes
 
@@ -87,13 +87,33 @@ so that **the HTTP contract stays discoverable without hand-maintaining a second
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Cursor agent (Composer)
 
 ### Debug Log References
 
+_(none)_
+
 ### Completion Notes List
 
+- **`OPENAPI_ENABLED`** + **`NODE_ENV`** gating in **`openapi-enabled.ts`**; prod defaults off unless **`OPENAPI_ENABLED=true`**.
+- **`/api/docs`** (UI) and **`/api/docs/json`** (spec); **`@fastify/swagger`** before **`/api`** routes, UI after.
+- **`route-schemas.ts`**: Zod **`toJSONSchema({ target: 'openapi-3.0' })`**; small hand-written **`PATCH`** body schema (≥1 property).
+- **`openapi.spec.ts`**: enabled → **200** + paths; disabled → **404** on **`/api/docs/json`**.
+
 ### File List
+
+- `package.json`, `package-lock.json` — **`@fastify/swagger`**, **`@fastify/swagger-ui`**
+- `apps/api/src/lib/openapi-enabled.ts`
+- `apps/api/src/openapi/route-schemas.ts`
+- `apps/api/src/openapi/openapi.spec.ts`
+- `apps/api/src/app/app.ts`
+- `apps/api/src/app/routes/api/health.ts`
+- `apps/api/src/app/routes/api/todos.ts`
+- `apps/api/README.md`
+- `.env.example`
+- `README.md`
+- `_bmad-output/implementation-artifacts/architecture-alignment-summary.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ## Project context reference
 
@@ -101,8 +121,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Run **`[DS]`** / **`dev-story`** when ready.
+**review** — Implementation complete; run code review / merge when satisfied.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **5.3** OpenAPI for Fastify API; sprint **`5-3-expose-openapi-docs-for-fastify-api` → `ready-for-dev`**.
+- **2026-04-28:** Dev-story (**DS**) — OpenAPI wired, tests, READMEs, alignment summary, sprint → **`review`**.

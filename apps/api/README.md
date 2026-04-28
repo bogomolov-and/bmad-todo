@@ -33,6 +33,23 @@ Todos are **durable only in PostgreSQL**. The API does **not** keep a second in-
 - Env: **`CORS_ORIGINS`** — comma-separated list (e.g. `http://localhost:4200,https://app.example.com`). If unset, the API defaults to allowing **`http://localhost:4200`** for local Vite (`nx serve web` on port **4200**).
 - Non-browser clients (no `Origin` header) are allowed so `curl` and **`fastify.inject`** tests keep working.
 
+## OpenAPI (Swagger)
+
+When docs are enabled, the API serves:
+
+| URL | Purpose |
+|-----|---------|
+| **`GET /api/docs`** | Swagger UI (HTML) |
+| **`GET /api/docs/json`** | OpenAPI JSON document |
+
+**Gating (`OPENAPI_ENABLED`):**
+
+- **`OPENAPI_ENABLED=true`** — always register **`@fastify/swagger`** and **`@fastify/swagger-ui`** (use for staging or an explicit prod opt-in).
+- **`OPENAPI_ENABLED=false`** — never register; **`/api/docs`** and **`/api/docs/json`** return **404**.
+- **Unset** — register only when **`NODE_ENV !== 'production'`** (so **`nx build api`** / Cloud Run with **`NODE_ENV=production`** default to **no** public docs unless **`OPENAPI_ENABLED=true`**).
+
+Route **`schema`** objects are built from **`apps/api/src/schemas/todo.schemas.ts`** via **`z.toJSONSchema({ target: 'openapi-3.0' })`** in **`src/openapi/route-schemas.ts`** (with a small hand-written fragment for **`PATCH`** “at least one field”, documented there). The merged spec documents success **`{ data: … }`** shapes; errors use the global **`{ error: { code, message, details? } }`** envelope (per-route error schemas are not exhaustively listed).
+
 ## Logging (structured)
 
 Server logs (Fastify / pino) should carry stable keys for operations and tracing:

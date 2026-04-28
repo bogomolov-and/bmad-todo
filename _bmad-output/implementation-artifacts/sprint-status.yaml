@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CR: 5-2 MSW + CORS → 5-2 done)
+# last_updated: 2026-04-28 (DS: 5-3 OpenAPI → review)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -64,5 +64,5 @@ development_status:
   epic-5: in-progress
   5-1-add-eslint-target-for-api: done
   5-2-add-msw-baseline-for-web-hook-tests: done
-  5-3-expose-openapi-docs-for-fastify-api: ready-for-dev
+  5-3-expose-openapi-docs-for-fastify-api: review
   epic-5-retrospective: optional
