@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (epic-4 sprint order aligned to delivery order)
+# last_updated: 2026-04-28 (epic-4: numeric story key order)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -23,12 +23,12 @@
 #   - optional: Can be completed but not required
 #   - done: Retrospective has been completed
 
-generated: "2026-04-28"
-last_updated: "2026-04-28"
+generated: '2026-04-28'
+last_updated: '2026-04-28'
 project: nf-todo
 project_key: NOKEY
 tracking_system: file-system
-story_location: "{project-root}/_bmad-output/implementation-artifacts"
+story_location: '{project-root}/_bmad-output/implementation-artifacts'
 
 development_status:
   epic-1: done
@@ -53,12 +53,10 @@ development_status:
   3-5-accessibility-baseline-for-todo-flows: backlog
   epic-3-retrospective: optional
 
-  # Epic 4: story keys skip 4-3 in numeric sequence (4.3 is release gate last). Order below
-  # matches `todo-app-epics-and-stories.md` → Suggested Delivery Order (4.4 before 4.1…).
   epic-4: backlog
-  4-4-ci-coverage-and-e2e-baseline: backlog
   4-1-end-to-end-error-state-coverage: backlog
   4-2-validate-performance-and-responsiveness-baseline: backlog
-  4-5-deploy-and-infrastructure-baseline-gcp: backlog
   4-3-mvp-acceptance-and-release-readiness-check: backlog
+  4-4-ci-coverage-and-e2e-baseline: backlog
+  4-5-deploy-and-infrastructure-baseline-gcp: backlog
   epic-4-retrospective: optional
