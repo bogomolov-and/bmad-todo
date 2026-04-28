@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CS: story 1.3 pack created)
+# last_updated: 2026-04-28 (DS: story 1.3 implementation)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -34,7 +34,7 @@ development_status:
   epic-1: in-progress
   1-1-initialize-full-stack-project-structure: done
   1-2-define-todo-domain-contract: done
-  1-3-basic-app-health-and-error-conventions: ready-for-dev
+  1-3-basic-app-health-and-error-conventions: review
   epic-1-retrospective: optional
 
   epic-2: backlog

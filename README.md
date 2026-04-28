@@ -46,6 +46,8 @@ npx prisma generate --config=apps/api/prisma.config.ts
 
 `npx nx build api` runs **`prisma generate`** first so `@prisma/client` types exist. REST paths, JSON envelopes, and Zod rules are documented in [**`apps/api/README.md`**](./apps/api/README.md).
 
+**CORS:** the API allowlists browser origins from **`CORS_ORIGINS`** (see [`.env.example`](./.env.example)). Defaults include the Vite dev origin **`http://localhost:4200`**. Details: **`apps/api/README.md`**.
+
 ## Common Nx commands
 
 | Command | Description |

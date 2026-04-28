@@ -16,6 +16,22 @@ Normative product and technical context: [PRD](../../_bmad-output/planning-artif
 
 - **Vitest:** `src/lib/prisma.todo.spec.ts` runs only when `DATABASE_URL` is set (e.g. local Compose). In environments without Postgres, that suite is skipped; Zod tests still run.
 
+## CORS
+
+- Env: **`CORS_ORIGINS`** — comma-separated list (e.g. `http://localhost:4200,https://app.example.com`). If unset, the API defaults to allowing **`http://localhost:4200`** for local Vite (`nx serve web` on port **4200**).
+- Non-browser clients (no `Origin` header) are allowed so `curl` and **`fastify.inject`** tests keep working.
+
+## Logging (structured)
+
+Server logs (Fastify / pino) should carry stable keys for operations and tracing:
+
+| Key | When |
+|-----|------|
+| **`requestId`** | Every request (`genReqId` in `main.ts`, overridable with header **`x-request-id`**) |
+| **`route`** | Request path / router template where available |
+| **`statusCode`** | Response status (e.g. on `http.request.complete`) |
+| **`event`** | e.g. `http.request.complete`, `http.request.error`, `http.request.not_found` |
+
 ## Domain validation (Zod)
 
 - `src/schemas/todo.schemas.ts` — todo description (**required**, max **500** characters), create/patch request shapes, and response DTOs (`createdAt` as **ISO 8601** string). Import these from route modules in Epic 2.
@@ -23,6 +39,24 @@ Normative product and technical context: [PRD](../../_bmad-output/planning-artif
 ## REST contract: `/api/todos`
 
 Base path **`/api/todos`**. Success bodies use **`{ "data": … }`**. Errors use **`{ "error": { "code": string, "message": string, "details"?: unknown } }`**. Use **4xx** for client mistakes (validation, not found) and **5xx** for server failures.
+
+Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that error JSON. **5xx** responses use a generic user-safe **`message`**; details and stacks stay in logs, not in the response body.
+
+### Health
+
+| Operation | Method & path | Success `data` |
+|-----------|---------------|----------------|
+| Health | `GET /api/health` | `{ "status": "ok" }` |
+
+**200 example**
+
+```json
+{
+  "data": {
+    "status": "ok"
+  }
+}
+```
 
 | Operation | Method & path | Request body | Success `data` | Typical errors |
 |-----------|---------------|--------------|------------------|----------------|
@@ -111,4 +145,8 @@ No body (or `{ "data": null }` if the implementation standardizes on JSON — de
 }
 ```
 
-Route handlers and global error formatting are **Story 1.3 / Epic 2**; this document is the contract reference for parallel work.
+**Story 1.3** adds health, CORS, structured logging hooks, and the global error envelope. **`/api/todos`** route handlers are **Epic 2**. Routes are registered from `src/app/app.ts` (explicit `register` for predictable plugin order and reliable **Vitest** runs).
+
+## Web client (reference)
+
+The SPA uses **`VITE_API_URL`** and **TanStack Query**; API errors are parsed into a shared **`ApiError`** shape in **`apps/web/src/api/`** (see architecture — server state).

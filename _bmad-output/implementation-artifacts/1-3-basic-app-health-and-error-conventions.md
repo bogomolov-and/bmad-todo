@@ -1,6 +1,6 @@
 # Story 1.3: Basic App Health and Error Conventions
 
-Status: ready-for-dev
+Status: review
 
 <!-- Ultimate context engine analysis completed — comprehensive developer guide for Story 1.3 -->
 
@@ -21,22 +21,22 @@ so that **failures are debuggable in logs, safe for users in JSON, and Epic 2/3 
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Global error handling** (AC: 1)
-  - [ ] Add Fastify plugin (e.g. `apps/api/src/app/plugins/error-handler.ts`) registered via existing **AutoLoad** under `app/plugins`; implement **`setErrorHandler`** (and if needed **`setNotFoundHandler`**) so unknown routes and thrown errors serialize to the **error envelope** and correct status codes.
-  - [ ] Ensure **5xx** responses do not include **`stack`** in JSON; log full error server-side with `requestId` correlation.
-- [ ] **AC2 — Health route** (AC: 2)
-  - [ ] Register **`GET /api/health`** (new route module under `apps/api/src/app/routes/`, consistent with [Source: `apps/api/src/app/app.ts` — AutoLoad routes pattern]).
-  - [ ] Update **`apps/api/README.md`** with health row + example JSON.
-- [ ] **AC3 — Logging** (AC: 3)
-  - [ ] Configure **`genReqId`**, serializers, or a small logging plugin so request logs carry **`requestId`**, **`route`**, **`statusCode`** (and **`event`** where appropriate). Extend **`apps/api/README.md`** with a short “Logging” subsection listing the stable keys.
-- [ ] **AC4 — CORS** (AC: 4)
-  - [ ] Add **`@fastify/cors`** dependency; register in `app/plugins` with allowlist from env.
-  - [ ] Document **`CORS_ORIGINS`** (or chosen name) in `.env.example`, **`apps/api/README.md`**, and root **`README.md`**.
-- [ ] **AC5 — Web Query + error contract** (AC: 5–6)
-  - [ ] Add **`@tanstack/react-query`**; wrap **`apps/web/src/main.tsx`** or `app.tsx` tree with **`QueryClientProvider`** (sensible defaults: no excessive refetch in dev unless you document why).
-  - [ ] Implement **`apps/web/src/api/`** (`http.ts`, `api-error.ts` or equivalent **kebab-case** modules per architecture naming).
-  - [ ] Add a minimal **`useApiHealth`** (or similar) hook using **`useQuery`** calling **`GET /api/health`** (can render nothing in UI for this story — hook existence + test is enough; optional one-line dev label is fine).
-  - [ ] Vitest tests for parser + keep **`app.spec.tsx`** passing (update if provider wrap affects RTL).
+- [x] **AC1 — Global error handling** (AC: 1)
+  - [x] Add Fastify plugin `apps/api/src/app/plugins/error-handler.ts` registered from **`app.ts`** (with sensible + CORS before routes); implement **`setErrorHandler`** (and if needed **`setNotFoundHandler`**) so unknown routes and thrown errors serialize to the **error envelope** and correct status codes.
+  - [x] Ensure **5xx** responses do not include **`stack`** in JSON; log full error server-side with `requestId` correlation.
+- [x] **AC2 — Health route** (AC: 2)
+  - [x] Register **`GET /api/health`** (new route module under `apps/api/src/app/routes/`, consistent with [Source: `apps/api/src/app/app.ts` — AutoLoad routes pattern]).
+  - [x] Update **`apps/api/README.md`** with health row + example JSON.
+- [x] **AC3 — Logging** (AC: 3)
+  - [x] Configure **`genReqId`**, serializers, or a small logging plugin so request logs carry **`requestId`**, **`route`**, **`statusCode`** (and **`event`** where appropriate). Extend **`apps/api/README.md`** with a short “Logging” subsection listing the stable keys.
+- [x] **AC4 — CORS** (AC: 4)
+  - [x] Add **`@fastify/cors`** dependency; register in `app/plugins` with allowlist from env.
+  - [x] Document **`CORS_ORIGINS`** (or chosen name) in `.env.example`, **`apps/api/README.md`**, and root **`README.md`**.
+- [x] **AC5 — Web Query + error contract** (AC: 5–6)
+  - [x] Add **`@tanstack/react-query`**; wrap **`apps/web/src/main.tsx`** or `app.tsx` tree with **`QueryClientProvider`** (sensible defaults: no excessive refetch in dev unless you document why).
+  - [x] Implement **`apps/web/src/api/`** (`http.ts`, `api-error.ts` or equivalent **kebab-case** modules per architecture naming).
+  - [x] Add a minimal **`useApiHealth`** (or similar) hook using **`useQuery`** calling **`GET /api/health`** (can render nothing in UI for this story — hook existence + test is enough; optional one-line dev label is fine).
+  - [x] Vitest tests for parser + keep **`app.spec.tsx`** passing (update if provider wrap affects RTL).
 
 ## Dev Notes
 
@@ -100,7 +100,7 @@ so that **failures are debuggable in logs, safe for users in JSON, and Epic 2/3 
 - [Source: `_bmad-output/planning-artifacts/architecture.md` — API errors, CORS, logging, Structure/Format/Communication patterns]
 - [Source: `_bmad-output/planning-artifacts/todo-app-prd.md` — reliability / error expectations where applicable]
 - [Source: `_bmad-output/implementation-artifacts/1-2-define-todo-domain-contract.md` — API envelope + README contract]
-- [Source: `apps/api/src/app/app.ts` — plugin/route autoload]
+- [Source: `apps/api/src/app/app.ts` — plugin + route registration order]
 - [Source: `apps/api/src/app/plugins/sensible.ts` — existing plugin pattern]
 
 ### Project context
@@ -111,15 +111,28 @@ so that **failures are debuggable in logs, safe for users in JSON, and Epic 2/3 
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
+- **`@fastify/autoload`** for routes failed under **Vitest** (`import` of `.ts` as ESM in CJS package). Routes are **`register`ed explicitly** from `app.ts` instead; **`@fastify/autoload`** removed from workspace `package.json` as unused.
+
 ### Completion Notes List
+
+- **`useApiHealth`** uses **`staleTime: 30_000`** (documented in story “latest tech notes”).
+- **`CORS_ORIGINS`** defaults to `http://localhost:4200` when unset; missing **`Origin`** allowed for non-browser clients.
 
 ### File List
 
-_(filled by dev agent on completion)_
+- `apps/api/src/main.ts` — `genReqId`, `x-request-id`
+- `apps/api/src/app/app.ts` — explicit plugin + route registration
+- `apps/api/src/app/plugins/cors.ts`, `error-handler.ts`, `request-log.ts`, `sensible.ts`
+- `apps/api/src/app/routes/api/health.ts`
+- `apps/api/src/app/app.spec.ts`
+- `apps/web/src/main.tsx`, `apps/web/src/app/app.tsx`, `apps/web/src/app/app.spec.tsx`
+- `apps/web/src/api/api-error.ts`, `http.ts`, `use-api-health.ts`, `api-error.spec.ts`
+- `apps/api/README.md`, `README.md`, `.env.example`
+- `package.json`, `package-lock.json` — `@tanstack/react-query`, `@fastify/cors`; removed `@fastify/autoload`
 
 ---
 

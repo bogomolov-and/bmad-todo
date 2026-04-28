@@ -1,27 +1,21 @@
-import * as path from 'path';
 import { FastifyInstance } from 'fastify';
-import AutoLoad from '@fastify/autoload';
+import corsPlugin from './plugins/cors';
+import errorHandlerPlugin from './plugins/error-handler';
+import requestLogPlugin from './plugins/request-log';
+import sensiblePlugin from './plugins/sensible';
+import apiHealthRoutes from './routes/api/health';
+import rootRoutes from './routes/root';
 
 /* eslint-disable-next-line */
 export interface AppOptions { }
 
 export async function app(fastify: FastifyInstance, opts: AppOptions) {
-  // Place here your custom code!
+  // Order: sensible (httpErrors) → CORS → error envelope → request logging → routes
+  await fastify.register(sensiblePlugin);
+  await fastify.register(corsPlugin);
+  await fastify.register(errorHandlerPlugin);
+  await fastify.register(requestLogPlugin);
 
-  // Do not touch the following lines
-
-  // This loads all plugins defined in plugins
-  // those should be support plugins that are reused
-  // through your application
-  fastify.register(AutoLoad, {
-    dir: path.join(__dirname, 'plugins'),
-    options: { ...opts },
-  });
-
-  // This loads all plugins defined in routes
-  // define your routes in one of these
-  fastify.register(AutoLoad, {
-    dir: path.join(__dirname, 'routes'),
-    options: { ...opts },
-  });
+  await fastify.register(rootRoutes, { ...opts });
+  await fastify.register(apiHealthRoutes, { prefix: '/api', ...opts });
 }
