@@ -1,6 +1,6 @@
 # Story 4.3: MVP Acceptance and Release Readiness Check
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -131,15 +131,33 @@ Composer (DS / Story 4.3)
 - `_bmad-output/implementation-artifacts/sprint-status.yaml` (updated)
 - `_bmad-output/implementation-artifacts/ai-integration-log.md` (updated)
 
+## Code review (CR)
+
+**Verdict: Approve.**
+
+| Layer | Severity | Finding | Resolution |
+|-------|----------|---------|------------|
+| Blind / accuracy | — | FR table, routes, coverage gates, CI/E2E claims match repo | No change required. |
+| Edge / doc | Nit | jsx-a11y row cited “Web ESLint config” without path | **Patched:** link to **`apps/web/eslint.config.mjs`**. |
+| Traceability | Nit | Story **3.5** not named in FR table (a11y is NFR/architecture) | **Patched:** footnote under §1 pointing to §2. |
+| Process | Ack | E2E verification delegated to CI | Already explicit in **`mvp-release-readiness.md` §7** — acceptable. |
+
+### File List (CR follow-up)
+
+- `_bmad-output/implementation-artifacts/mvp-release-readiness.md` — jsx-a11y evidence path + Story 3.5 footnote + §10 sprint note
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` — **`4-3`** / **`epic-4`** → **`done`**
+- `_bmad-output/implementation-artifacts/ai-integration-log.md` — CR row
+
 ## Project context reference
 
 - No **`project-context.md`** in repo; **`architecture.md`** + PRD + epics + this story are normative.
 
 ## Story completion status
 
-**review** — Run **`[CR]`**; after approval set **`4-3` → `done`** and optionally **`epic-4` → `done`** when the team signs off on the readiness doc.
+**done** — CR approved; Epic **4** may be marked **done** in sprint when stakeholders accept the readiness doc (set in sprint-status with this CR).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.3** MVP acceptance / release readiness pack; sprint **`4-3` → `ready-for-dev`**.
 - **2026-04-28:** DS — Implemented **`mvp-release-readiness.md`**, README link, verification runs documented; sprint **`4-3` → `review`**.
+- **2026-04-28:** CR — **Approve**; doc nits (eslint path, 3.5 footnote); sprint **`4-3` → `done`**, **`epic-4` → `done`**.

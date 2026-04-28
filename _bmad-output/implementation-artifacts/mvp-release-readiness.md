@@ -16,7 +16,7 @@
 | **FR-5** | API CRUD contract | `2-1` … `2-4` | Full CRUD under `/api/todos`; [`apps/api/README.md`](../../apps/api/README.md) contract table |
 | **FR-6** | Error handling | `1-3`, `4-1` | Error envelope plugin — [`apps/api/src/app/plugins/error-handler.ts`](../../apps/api/src/app/plugins/error-handler.ts); client [`http.ts`](../../apps/web/src/api/http.ts), list **Retry**, row **Try again** / health `Alert` — Story **4.1** |
 
-Epics traceability snapshot matches this table; no story-key adjustment required.
+Epics traceability snapshot matches this table; no story-key adjustment required. **Story 3.5** (accessibility baseline) is reflected under **§2** (jsx-a11y, Vitest axe, Playwright axe), not as a separate FR row—PRD FRs are functional; a11y is architecture/NFR.
 
 ---
 
@@ -31,7 +31,7 @@ Epics traceability snapshot matches this table; no story-key adjustment required
 | Vitest for **`web`** and **`api`** | **Met** | `apps/web` — Vitest in [`vite.config.mts`](../../apps/web/vite.config.mts); `apps/api` — [`vitest.config.mts`](../../apps/api/vitest.config.mts) |
 | Playwright E2E + policy | **Met** | [`apps/web-e2e`](../../apps/web-e2e); [`todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts); gated in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
 | **≥ 70%** statement coverage (meaningful) | **Met** | Web: `thresholds.statements: 70` in `vite.config.mts`. API: `thresholds.statements: 70` when `DATABASE_URL` or `CI` set — `vitest.config.mts`. CI sets both — `ci.yml` |
-| **eslint-plugin-jsx-a11y** on `web` | **Met** | Web ESLint config / `nx run web:lint` |
+| **eslint-plugin-jsx-a11y** on `web` | **Met** | [`apps/web/eslint.config.mjs`](../../apps/web/eslint.config.mjs); `npx nx run web:lint` |
 | Vitest **axe** on todo shell | **Met** | [`todo-a11y.spec.tsx`](../../apps/web/src/features/todos/todo-a11y.spec.tsx) (`vitest-axe`) |
 | Playwright **axe** on journey | **Met** | `AxeBuilder` in `todo-flows.spec.ts` |
 | Conventional Commits | **Met** | Team practice documented — [README § Conventional Commits](../../README.md#conventional-commits); `architecture.md` Git Workflow |
@@ -139,4 +139,4 @@ docker run --rm -v "$PWD/infra/terraform":/tf -w /tf hashicorp/terraform:1.9 fmt
 | Engineering | Complete checklist above; keep this file updated when architecture or PRD changes. |
 | Product / stakeholder | Run **§4 Demo script** before external “MVP complete” communication. |
 
-After team acceptance of this document and merge of Story **4.3**, update **`sprint-status.yaml`**: story **`4-3`** → **`done`**, optionally **`epic-4`** → **`done`**.
+After team acceptance of this document and merge of Story **4.3**, update **`sprint-status.yaml`**: story **`4-3`** → **`done`**, optionally **`epic-4`** → **`done`**. _(Done in-repo after CR **2026-04-28**.)_

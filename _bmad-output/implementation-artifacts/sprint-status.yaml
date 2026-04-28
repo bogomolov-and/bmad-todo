@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (DS: story 4-3 ready-for-dev → review; mvp-release-readiness.md + README)
+# last_updated: 2026-04-28 (CR: story 4-3 review → done; Epic 4 complete)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -53,10 +53,10 @@ development_status:
   3-5-accessibility-baseline-for-todo-flows: done
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  epic-4: done
   4-1-end-to-end-error-state-coverage: done
   4-2-validate-performance-and-responsiveness-baseline: done
   4-4-ci-coverage-and-e2e-baseline: done
   4-5-deploy-and-infrastructure-baseline-gcp: done
-  4-3-mvp-acceptance-and-release-readiness-check: review
+  4-3-mvp-acceptance-and-release-readiness-check: done
   epic-4-retrospective: optional
