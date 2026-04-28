@@ -24,3 +24,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | CS Story 2.4 | Create-story pack for **`DELETE /api/todos/:id`** (200 **`data: null`**, tests) | api | Sprint `2-4` → **ready-for-dev**. | Run **`[DS]`** on `2-4-implement-delete-todo-endpoint.md`. |
 | 2026-04-28 | Story 2.4 `2-4-implement-delete-todo-endpoint` | **`DELETE /api/todos/:id`**, **`deleteMany`**, 200 **`data: null`**, list test | api | Sprint `2-4` → **review**; `todo.deleted` log. | **`[CR]`**; CS/DS **2.5**. |
 | 2026-04-28 | CR / Story 2.4 | Double-**`DELETE`** → **404** inject test | api | Sprint `2-4` → **done**. | CS/DS **2.5** (epic 2 almost complete). |
+| 2026-04-28 | CS Story 2.5 | Create-story pack for persistence / durability docs (Postgres, volumes) | api, docs | Sprint `2-5` → **ready-for-dev**. | Run **`[DS]`** on `2-5-ensure-persistence-durability-across-sessions.md`. |
