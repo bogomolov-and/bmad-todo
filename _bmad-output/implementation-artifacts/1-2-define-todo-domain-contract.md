@@ -1,6 +1,6 @@
 # Story 1.2: Define Todo Domain Contract
 
-Status: review
+Status: done
 
 ## Story
 
@@ -107,3 +107,11 @@ Composer (Cursor agent)
 - `apps/api/README.md`
 - `README.md` (root Prisma section)
 - `package.json`, `package-lock.json` (prisma 7, zod 4, pg, adapter-pg, dotenv)
+
+### Review Findings
+
+Code review (`CR`, 2026-04-28) — Blind Hunter + Edge Case Hunter + Acceptance Auditor; 2 dismissed as noise.
+
+- [x] [Review][Patch] Prisma integration test should always delete the created row — `apps/api/src/lib/prisma.todo.spec.ts` (fixed: `try` / `finally` + guarded delete so failed assertions do not orphan rows).
+
+**Dismissed (noise / out of scope for this story):** `package-lock.json` volume only; `todoResponseSchema` allows empty `description` for outbound validation (DB is `NOT NULL` today; Epic 2 can tighten if responses are ever normalized separately).
