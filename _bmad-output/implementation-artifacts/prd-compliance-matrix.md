@@ -20,7 +20,7 @@
 | **§1** Problem, **§2** Vision, **§5** Target user | **N/A** for implementation traceability — product context; behavior is covered by goals (§3) and FR/UX rows. |
 | **§14** Delivery recommendation | **Out of scope** — process guidance (“run CE / IR”), not a product requirement. |
 
-At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missing`**; gaps are **`partial`** with follow-up stories or deferred open questions.
+At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missing`**; remaining **`partial`** rows are in **§7** (PRD open questions), not unimplemented product behavior.
 
 ---
 
@@ -28,9 +28,9 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 
 | ID | PRD text (abridged) | Status | Evidence | Follow-up (partial / missing) |
 |----|---------------------|--------|----------|-------------------------------|
-| G-1 | Create, view, complete, delete with **no onboarding** | **partial** | Product behavior is implemented (empty state + core flows) — [`todo-list-screen.tsx`](../../apps/web/src/features/todos/todo-list-screen.tsx), [`todo-add-form.tsx`](../../apps/web/src/features/todos/todo-add-form.tsx); demo script — [`mvp-release-readiness.md`](./mvp-release-readiness.md) §4 | **Formal** “no guidance” UAT verdict aligns with **SM-1** — Story **5-8** (`uat-core-flows.md`). Until then, treat as strong **partial**, not audit-complete. |
+| G-1 | Create, view, complete, delete with **no onboarding** | **met** | Empty state + core flows — [`todo-list-screen.tsx`](../../apps/web/src/features/todos/todo-list-screen.tsx), [`todo-add-form.tsx`](../../apps/web/src/features/todos/todo-add-form.tsx), [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx); demo — [`mvp-release-readiness.md`](./mvp-release-readiness.md) §4; **scripted UAT + verdict** — [`uat-core-flows.md`](./uat-core-flows.md). | Re-run / amend UAT when primary copy or routes change materially. |
 | G-2 | Responsive UI with **immediate visual feedback** | **met** | MUI + mutations disable/retry — list screen, [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx); TanStack Query hooks under `apps/web/src/features/todos/use-*.ts`; viewport evidence — [`mobile-responsiveness-report.md`](./mobile-responsiveness-report.md). | Re-run report when layout or interaction timing changes materially. |
-| G-3 | **Persist** across refreshes and sessions | **met** | Postgres + Prisma — [`apps/api/README.md`](../../apps/api/README.md) persistence; [`apps/api/src/services/todos.service.ts`](../../apps/api/src/services/todos.service.ts); Story **2-5** | Formal expected-vs-actual report — Story **5-7** (`session-durability-report.md`). |
+| G-3 | **Persist** across refreshes and sessions | **met** | Postgres + Prisma — [`apps/api/README.md`](../../apps/api/README.md) persistence; [`apps/api/src/services/todos.service.ts`](../../apps/api/src/services/todos.service.ts); Story **2-5**; formal report — [`session-durability-report.md`](./session-durability-report.md). | Re-run report when persistence or fetch contract changes. |
 | G-4 | **Maintainable / extensible** codebase | **met** | Nx monorepo, layered `web`/`api`, [`architecture.md`](../planning-artifacts/architecture.md), OpenAPI — [`apps/api/src/openapi/route-schemas.ts`](../../apps/api/src/openapi/route-schemas.ts) | Keep matrix updated when architecture changes (maintainer note in `architecture-alignment-summary.md` §6). |
 
 ---
@@ -77,10 +77,10 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 | ID | PRD text (abridged) | Status | Evidence | Follow-up |
 |----|---------------------|--------|----------|-----------|
 | TS-1 | §9 FE responsive CRUD + BE persistence + minimal schema | **met** | Stack per `architecture.md`; single `todos` table — `schema.prisma` | — |
-| SM-1 | Core actions **without guidance** | **partial** | Demo script + E2E cover flows — `mvp-release-readiness.md` §4; [`todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts) | Scripted UAT + explicit verdict — Story **5-8**. |
+| SM-1 | Core actions **without guidance** | **met** | Demo — `mvp-release-readiness.md` §4; E2E — [`todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts); **UAT script + Pass verdict** — [`uat-core-flows.md`](./uat-core-flows.md). | Update UAT when UX copy changes. |
 | SM-2 | State **stable** across refreshes/sessions | **met** | Same evidence as **NFR-2** — [`session-durability-report.md`](./session-durability-report.md); **`apps/api/README.md`** persistence. | Re-run when UX or storage model changes. |
 | SM-3 | **Clear** status / empty / loading / error | **met** | UX rows above; a11y — `todo-a11y.spec.tsx`, Playwright axe in `todo-flows.spec.ts` | — |
-| SM-4 | MVP feels **complete and usable** within minimal scope | **partial** | **4-3** readiness sign-off — `mvp-release-readiness.md` | PM acceptance + **5-8** UAT verdict closes narrative loop. |
+| SM-4 | MVP feels **complete and usable** within minimal scope | **met** | **4-3** readiness — `mvp-release-readiness.md`; explicit **UAT verdict (Pass)** for MVP scope — [`uat-core-flows.md`](./uat-core-flows.md). | Distinct **stakeholder / PM sign-off** remains team process outside this matrix. |
 
 ---
 
@@ -110,7 +110,7 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 **Non-blocking follow-ups (quality / evidence):**
 
-- Complete Stories **5-5** … **5-8** (and optionally **5-9**, **5-10**) to upgrade **partial** rows above to full **met** with formal artifacts and stronger E2E breadth.
+- Complete Stories **5-9**, **5-10** (and refresh evidence when UX changes) for Compose parity and broader E2E counts.
 - Optional architecture item: **nightly** CI — [`architecture-alignment-summary.md`](./architecture-alignment-summary.md) §2 (not PRD-required).
 
 ---
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-28 (Stories **5-4**–**5-7**; **NFR-2** / **SM-2** + session durability report.)
+**Last updated:** 2026-04-28 (CR **5-8**: matrix scope line + **G-1** evidence column; UAT doc clarifications.)

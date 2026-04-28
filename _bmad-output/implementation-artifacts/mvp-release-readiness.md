@@ -60,6 +60,8 @@ Epics traceability snapshot matches this table; no story-key adjustment required
 
 Local URLs: **`http://localhost:4200`** (web), **`http://localhost:3000`** (API). Requires **`docker compose up -d`**, **`.env`** / **`DATABASE_URL`**, **`npx nx serve api`** and **`npx nx serve web`** (or preview build with `VITE_API_URL`).
 
+**Formal step-by-step UAT** (actions + expected + verdict): [`uat-core-flows.md`](./uat-core-flows.md).
+
 1. Open the app: see **Todo** shell; empty state **“No todos yet”** (or list if data exists).
 2. **Add:** type a short description → **Add** → new row appears.
 3. **Toggle:** mark complete → row shows completed styling / **Done** label.
