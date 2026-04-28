@@ -121,4 +121,58 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
     const body = JSON.parse(res.payload) as { error: { code: string } };
     expect(body.error.code).toBe('BAD_REQUEST');
   });
+
+  it('PATCH sets completed to true with 200', async () => {
+    const row = await prisma.todo.create({
+      data: { description: 'toggle me', completed: false },
+    });
+    const res = await fastify.inject({
+      method: 'PATCH',
+      url: `/api/todos/${row.id}`,
+      payload: { completed: true },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.payload) as {
+      data: { id: string; description: string; completed: boolean; createdAt: string };
+    };
+    expect(body.data.id).toBe(row.id);
+    expect(body.data.description).toBe('toggle me');
+    expect(body.data.completed).toBe(true);
+    const fromDb = await prisma.todo.findUnique({ where: { id: row.id } });
+    expect(fromDb?.completed).toBe(true);
+  });
+
+  it('PATCH returns 404 for unknown todo id', async () => {
+    const res = await fastify.inject({
+      method: 'PATCH',
+      url: '/api/todos/6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+      payload: { completed: true },
+    });
+    expect(res.statusCode).toBe(404);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('PATCH returns 400 for empty body', async () => {
+    const row = await prisma.todo.create({ data: { description: 'x' } });
+    const res = await fastify.inject({
+      method: 'PATCH',
+      url: `/api/todos/${row.id}`,
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('PATCH returns 400 for invalid id param', async () => {
+    const res = await fastify.inject({
+      method: 'PATCH',
+      url: '/api/todos/not-a-uuid',
+      payload: { completed: true },
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
 });

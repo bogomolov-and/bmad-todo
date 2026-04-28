@@ -1,5 +1,11 @@
 import type { PrismaClient } from '@prisma/client';
-import { createTodo as persistTodo, findAllTodosForList } from '../repositories/todos.repository';
+import type { TodoPatchBody } from '../schemas/todo.schemas';
+import {
+  createTodo as persistTodo,
+  findAllTodosForList,
+  findTodoById,
+  updateTodo as persistTodoUpdate,
+} from '../repositories/todos.repository';
 
 export type TodoListItemJson = {
   id: string;
@@ -30,4 +36,17 @@ export async function listTodos(prisma: PrismaClient): Promise<TodoListItemJson[
 export async function createTodo(prisma: PrismaClient, description: string): Promise<TodoListItemJson> {
   const row = await persistTodo(prisma, description);
   return todoToJson(row);
+}
+
+export async function updateTodoById(
+  prisma: PrismaClient,
+  id: string,
+  patch: TodoPatchBody,
+): Promise<{ ok: true; todo: TodoListItemJson } | { ok: false; reason: 'not_found' }> {
+  const existing = await findTodoById(prisma, id);
+  if (!existing) {
+    return { ok: false, reason: 'not_found' };
+  }
+  const row = await persistTodoUpdate(prisma, id, patch);
+  return { ok: true, todo: todoToJson(row) };
 }

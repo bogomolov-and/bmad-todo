@@ -12,3 +12,30 @@ export async function createTodo(prisma: PrismaClient, description: string): Pro
     data: { description },
   });
 }
+
+export async function findTodoById(prisma: PrismaClient, id: string): Promise<Todo | null> {
+  return prisma.todo.findUnique({ where: { id } });
+}
+
+export type TodoPatchFields = {
+  description?: string;
+  completed?: boolean;
+};
+
+export async function updateTodo(
+  prisma: PrismaClient,
+  id: string,
+  patch: TodoPatchFields,
+): Promise<Todo> {
+  const data: { description?: string; completed?: boolean } = {};
+  if (patch.description !== undefined) {
+    data.description = patch.description;
+  }
+  if (patch.completed !== undefined) {
+    data.completed = patch.completed;
+  }
+  return prisma.todo.update({
+    where: { id },
+    data,
+  });
+}

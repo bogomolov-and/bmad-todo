@@ -1,10 +1,11 @@
 import { FastifyInstance } from 'fastify';
-import { ZodError } from 'zod';
+import { z, ZodError } from 'zod';
 import { getPrisma } from '../../../lib/prisma';
-import { createTodo, listTodos } from '../../../services/todos.service';
+import { createTodo, listTodos, updateTodoById } from '../../../services/todos.service';
 import {
   todoCreateBodySchema,
   todoListResponseSchema,
+  todoPatchBodySchema,
   todoResponseSchema,
 } from '../../../schemas/todo.schemas';
 
@@ -53,5 +54,40 @@ export default async function todoRoutes(fastify: FastifyInstance) {
     });
 
     return reply.code(201).send({ data: parsed.data });
+  });
+
+  fastify.patch('/todos/:id', async (request, reply) => {
+    const rawId = (request.params as { id: string })['id'];
+    const idParsed = z.uuid().safeParse(rawId);
+    if (!idParsed.success) {
+      throw fastify.httpErrors.badRequest(firstZodIssueMessage(idParsed.error));
+    }
+
+    const bodyParsed = todoPatchBodySchema.safeParse(request.body);
+    if (!bodyParsed.success) {
+      throw fastify.httpErrors.badRequest(firstZodIssueMessage(bodyParsed.error));
+    }
+
+    const prisma = getPrisma();
+    const result = await updateTodoById(prisma, idParsed.data, bodyParsed.data);
+    if (!result.ok) {
+      throw fastify.httpErrors.notFound('Todo not found');
+    }
+
+    const parsed = todoResponseSchema.safeParse(result.todo);
+    if (!parsed.success) {
+      request.log.error({
+        event: 'todo.update.schema_mismatch',
+        issues: parsed.error.flatten(),
+      });
+      throw fastify.httpErrors.internalServerError();
+    }
+
+    request.log.info({
+      event: 'todo.updated',
+      todoId: parsed.data.id,
+    });
+
+    return reply.send({ data: parsed.data });
   });
 }

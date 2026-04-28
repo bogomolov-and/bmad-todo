@@ -19,3 +19,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | Story 2.2 `2-2-implement-create-todo-endpoint` | `POST /api/todos` 201, repo/service/route, Zod + tests | api | Sprint `2-2` → **review**; `todo.created` log on success. | **`[CR]`**; then CS **2.3** or DS **2.3**. |
 | 2026-04-28 | CR / Story 2.2 | Max-length **400** inject test; dismiss first-issue / strip-unknown | api | Sprint `2-2` → **done**. | CS / DS **2.3** when ready. |
 | 2026-04-28 | CS Story 2.3 | Create-story pack for **`PATCH /api/todos/:id`** (completion + schema) | api | Sprint `2-3` → **ready-for-dev**. | Run **`[DS]`** / `dev-story` on `2-3-implement-update-completion-endpoint.md`. |
+| 2026-04-28 | Story 2.3 `2-3-implement-update-completion-endpoint` | **`PATCH /api/todos/:id`**, find/update repo, **`updateTodoById`**, Zod + 404/400 | api | Sprint `2-3` → **review**; `todo.updated` log. | **`[CR]`**; then CS/DS **2.4**. |

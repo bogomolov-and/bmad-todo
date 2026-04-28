@@ -1,6 +1,6 @@
 # Story 2.3: Implement Update Completion Endpoint
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -23,22 +23,22 @@ so that **I can track progress**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Repository** (AC: 2, 4)
-  - [ ] Add **`findTodoById`** (or **`findById`**) returning **`Todo | null`** via **`prisma.todo.findUnique({ where: { id } })`**.
-  - [ ] Add **`updateTodo`** (name may vary) applying **partial** **`data`** (**`completed`** and/or **`description`** only — never **`id`** / **`createdAt`** from client).
-- [ ] **AC2 — Service** (AC: 2, 4)
-  - [ ] Add **`updateTodoById`** (or similar): validate business flow **find → if null return signal or throw mapping** — prefer **return type** **`{ ok: true, todo: TodoListItemJson } | { ok: false, reason: 'not_found' }`** **or** throw after route checks id format; keep **route thin** and errors consistent with existing **httpErrors** usage.
-  - [ ] Map persisted row through the same **`todoToJson`** / list-json shape as list and create [Source: `apps/api/src/services/todos.service.ts`].
-- [ ] **AC3 — Route** (AC: 1, 3–6)
-  - [ ] Register **`fastify.patch('/todos/:id', …)`**; read **`request.params['id']`** (or typed params).
-  - [ ] **UUID check** on param before Prisma → **400** if invalid.
-  - [ ] **`todoPatchBodySchema.safeParse(request.body)`** → **400** with **`firstZodIssueMessage`** on failure.
-  - [ ] If todo missing → **404**; else update → **`todoResponseSchema.safeParse`** on outbound DTO → on mismatch log **`event: 'todo.update.schema_mismatch'`** (or similar) + **500**.
-  - [ ] Return **200** with **`{ data: … }`** (same envelope as list item).
-- [ ] **AC4 — Docs** (AC: 1)
-  - [ ] Update [Source: `apps/api/README.md`] — mark **Update** as implemented (**✓**) when behavior matches the table.
-- [ ] **AC5 — Tests** (AC: 8)
-  - [ ] Add inject tests listed in AC8; keep existing list/create tests green.
+- [x] **AC1 — Repository** (AC: 2, 4)
+  - [x] Add **`findTodoById`** (or **`findById`**) returning **`Todo | null`** via **`prisma.todo.findUnique({ where: { id } })`**.
+  - [x] Add **`updateTodo`** (name may vary) applying **partial** **`data`** (**`completed`** and/or **`description`** only — never **`id`** / **`createdAt`** from client).
+- [x] **AC2 — Service** (AC: 2, 4)
+  - [x] Add **`updateTodoById`** (or similar): validate business flow **find → if null return signal or throw mapping** — prefer **return type** **`{ ok: true, todo: TodoListItemJson } | { ok: false, reason: 'not_found' }`** **or** throw after route checks id format; keep **route thin** and errors consistent with existing **httpErrors** usage.
+  - [x] Map persisted row through the same **`todoToJson`** / list-json shape as list and create [Source: `apps/api/src/services/todos.service.ts`].
+- [x] **AC3 — Route** (AC: 1, 3–6)
+  - [x] Register **`fastify.patch('/todos/:id', …)`**; read **`request.params['id']`** (or typed params).
+  - [x] **UUID check** on param before Prisma → **400** if invalid.
+  - [x] **`todoPatchBodySchema.safeParse(request.body)`** → **400** with **`firstZodIssueMessage`** on failure.
+  - [x] If todo missing → **404**; else update → **`todoResponseSchema.safeParse`** on outbound DTO → on mismatch log **`event: 'todo.update.schema_mismatch'`** (or similar) + **500**.
+  - [x] Return **200** with **`{ data: … }`** (same envelope as list item).
+- [x] **AC4 — Docs** (AC: 1)
+  - [x] Update [Source: `apps/api/README.md`] — mark **Update** as implemented (**✓**) when behavior matches the table.
+- [x] **AC5 — Tests** (AC: 8)
+  - [x] Add inject tests listed in AC8; keep existing list/create tests green.
 
 ## Dev Notes
 
@@ -92,13 +92,27 @@ so that **I can track progress**.
 
 ### Agent Model Used
 
-_(filled at implementation)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **`PATCH /api/todos/:id`:** **`z.uuid().safeParse`** on param → **400**; **`todoPatchBodySchema.safeParse`** on body → **400**; **`updateTodoById`** service (**find** → **not_found** → **404` `notFound`**) → repository **`updateTodo`** with only provided fields; outbound **`todoResponseSchema.safeParse`**; mismatch → **`todo.update.schema_mismatch`** + **500**.
+- **`todo.updated`** info log with **`todoId`**.
+- **Tests:** Four PATCH cases (200 toggle + DB check, 404 unknown UUID, 400 empty body, 400 invalid id). **`nx run api:test`** with **`DATABASE_URL`**: **19** passed; **`nx run api:build`** green.
+
 ### File List
+
+- `apps/api/src/repositories/todos.repository.ts`
+- `apps/api/src/services/todos.service.ts`
+- `apps/api/src/app/routes/api/todos.ts`
+- `apps/api/src/app/routes/api/todos.spec.ts`
+- `apps/api/README.md`
+
+## Change Log
+
+- **2026-04-28:** Implemented Story 2.3 — **`findTodoById`**, **`updateTodo`**, **`updateTodoById`**, **`PATCH`** route, inject tests, README ✓ on Update.
 
 ---
 
