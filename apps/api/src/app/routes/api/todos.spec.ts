@@ -220,4 +220,14 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
     const body = JSON.parse(res.payload) as { error: { code: string } };
     expect(body.error.code).toBe('BAD_REQUEST');
   });
+
+  it('DELETE again on same id returns 404', async () => {
+    const row = await prisma.todo.create({ data: { description: 'once' } });
+    const first = await fastify.inject({ method: 'DELETE', url: `/api/todos/${row.id}` });
+    expect(first.statusCode).toBe(200);
+    const second = await fastify.inject({ method: 'DELETE', url: `/api/todos/${row.id}` });
+    expect(second.statusCode).toBe(404);
+    const body = JSON.parse(second.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('NOT_FOUND');
+  });
 });

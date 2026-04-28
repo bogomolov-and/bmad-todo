@@ -1,6 +1,6 @@
 # Story 2.4: Implement Delete Todo Endpoint
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -85,7 +85,7 @@ Composer (Cursor agent)
 ### Completion Notes List
 
 - **`DELETE /api/todos/:id`:** **`deleteTodoById`** repo (**`deleteMany`**, boolean); **`removeTodoById`** service; route mirrors **`PATCH`** **`id`** validation; **200** **`{ data: null }`**; **`todo.deleted`** log.
-- **Tests:** Delete + **GET** list invariant (two rows → delete one → one id left); **404** / **400** invalid id. **`nx run api:test`** with **`DATABASE_URL`**: **23** passed; **`nx run api:build`** green.
+- **Tests:** Delete + **GET** list invariant; **404** unknown / **400** bad id; **second DELETE** on same id → **404**. **`nx run api:test`** with **`DATABASE_URL`**: **24** passed after CR; **`nx run api:build`** green.
 
 ### File List
 
@@ -95,9 +95,20 @@ Composer (Cursor agent)
 - `apps/api/src/app/routes/api/todos.spec.ts`
 - `apps/api/README.md`
 
+### Review Findings
+
+Code review (`CR`, 2026-04-28).
+
+- [x] [Review][Patch] **Idempotent contract:** Second **`DELETE`** on the same **`id`** must return **404** (row already gone). Added inject test **`DELETE again on same id returns 404`**.
+
+**Dismissed:** **`PATCH`** and **`DELETE`** duplicate **`z.uuid()`** param parsing — small DRY opportunity; defer to a later refactor.
+
+**Defer:** Some APIs return **204** on successful delete — this story standardizes on **200** with **`{ data: null }`** per README; no change.
+
 ## Change Log
 
 - **2026-04-28:** Implemented Story 2.4 — **`deleteTodoById`**, **`removeTodoById`**, **`DELETE`** route, tests, README ✓ and **Delete — 200** example.
+- **2026-04-28 (CR):** Double-**`DELETE`** → **404** test.
 
 ---
 
