@@ -4,6 +4,17 @@ import cors from '@fastify/cors';
 
 const DEFAULT_DEV_ORIGINS = ['http://localhost:4200'];
 
+/** @fastify/cors defaults to GET,HEAD,POST only — PATCH/DELETE preflight would fail cross-origin. */
+const CORS_METHODS = [
+  'GET',
+  'HEAD',
+  'POST',
+  'PUT',
+  'PATCH',
+  'DELETE',
+  'OPTIONS',
+] as const;
+
 function parseOrigins(): string[] {
   const raw = process.env['CORS_ORIGINS'];
   if (raw === undefined || raw.trim() === '') {
@@ -21,6 +32,7 @@ export default fp(
 
     await fastify.register(cors, {
       credentials: true,
+      methods: [...CORS_METHODS],
       origin(origin, cb) {
         if (!origin) {
           cb(null, true);
