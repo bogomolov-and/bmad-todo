@@ -79,6 +79,21 @@ Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-
 
 Workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on **pull requests** and pushes to **`main`**: Postgres service, **`prisma migrate deploy`**, **`nx`** lint, **`nx … test --coverage`** for **`web`** and **`api`** (≥ **70%** statement coverage via Vitest **`v8`**), **`nx build`** for **`web`** and **`api`**, then starts the **API** and runs **Playwright** (**Chromium** only) + **axe** in **`web-e2e`**.
 
+## Deploy (GCP baseline)
+
+Infrastructure-as-code and the API container live under **[`infra/terraform`](./infra/terraform)** (Artifact Registry, Cloud Run, runtime service account, Secret Manager **secret resource** `DATABASE_URL`, public `run.invoker`). Root **`README`** stays free of real secrets; use GitHub **encrypted secrets** and GCP Secret Manager **versions** for connection strings.
+
+**API image:** build the API with Nx, then build from the repo root (see [`apps/api/Dockerfile`](./apps/api/Dockerfile)):
+
+```bash
+npx nx build api --configuration=production
+docker build -f apps/api/Dockerfile -t REGION-docker.pkg.dev/PROJECT/REPO/api:TAG .
+```
+
+**CI/CD:** [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on **`workflow_dispatch`**: OIDC auth to GCP, **`nx build api`**, Docker push to Artifact Registry, **`prisma migrate deploy`** (uses GitHub secret **`DATABASE_URL`**), then **`gcloud run deploy`** with **`DATABASE_URL=DATABASE_URL:latest`** from **Secret Manager** (add at least one secret version in the GCP project after Terraform creates the secret). Required GitHub secrets and WIF setup are listed in **`infra/terraform/README.md`**. Optional repository variable **`CORS_ORIGINS`** is passed through for production allowlists (same semantics as [`.env.example`](./.env.example)).
+
+**Web (MVP choice):** ship **`apps/web`** as **static assets** (for example **Firebase Hosting** or **Cloud Storage + HTTPS load balancer / Cloud CDN**), not a second Cloud Run service. At build time set **`VITE_API_URL`** to the **HTTPS** origin of the Cloud Run API (from Terraform output `cloud_run_service_uri` or the Cloud Console). Set the API’s **`CORS_ORIGINS`** (Terraform variable **`cors_origins`** and/or the **`CORS_ORIGINS`** Actions variable) to the **exact** browser origin(s) of the hosted SPA (comma-separated if multiple), matching how the API reads **`CORS_ORIGINS`** in development.
+
 **Local E2E (against a real API):** With Compose up and **`DATABASE_URL`** set, run the API, build the SPA with a correct **`VITE_API_URL`**, then **`web-e2e`** (the target depends on **`web:preview`**, which serves the last production build):
 
 ```bash

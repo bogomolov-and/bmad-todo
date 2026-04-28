@@ -1,0 +1,98 @@
+name: Deploy API (GCP)
+
+# Mergeable path: OIDC → build/push image → Prisma migrate → Cloud Run update.
+# Prerequisites: GCP project, Artifact Registry + Cloud Run from infra/terraform,
+# Secret Manager secret DATABASE_URL (add at least one version), Workload Identity
+# Federation for GitHub. See infra/terraform/README.md and root README.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Optional image tag (default: git sha)'
+        required: false
+        default: ''
+      skip_migrate:
+        description: 'Skip prisma migrate deploy (not recommended for prod)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  NODE_VERSION_FILE: .nvmrc
+  REGION: europe-west1
+  REPOSITORY_ID: nf-todo-api
+  SERVICE_NAME: nf-todo-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ env.NODE_VERSION_FILE }}
+          cache: npm
+
+      - name: Compute image tag
+        id: tag
+        run: |
+          TAG="${{ inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="${{ github.sha }}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies and build API
+        run: |
+          npm ci
+          npx nx build api --configuration=production
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${{ env.REGION }}-docker.pkg.dev" --quiet
+
+      - name: Build and push image
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          IMAGE="${{ env.REGION }}-docker.pkg.dev/${PROJECT_ID}/${{ env.REPOSITORY_ID }}/api:${{ steps.tag.outputs.tag }}"
+          docker build -f apps/api/Dockerfile -t "${IMAGE}" .
+          docker push "${IMAGE}"
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
+
+      - name: Prisma migrate deploy
+        if: ${{ !inputs.skip_migrate }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          npx prisma generate --config=apps/api/prisma.config.ts
+          npx prisma migrate deploy --config=apps/api/prisma.config.ts
+
+      - name: Deploy Cloud Run
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+        run: |
+          set -euo pipefail
+          ENV_VARS="HOST=0.0.0.0,PORT=8080"
+          if [ -n "${CORS_ORIGINS:-}" ]; then
+            ENV_VARS="${ENV_VARS},CORS_ORIGINS=${CORS_ORIGINS}"
+          fi
+          gcloud run deploy "${{ env.SERVICE_NAME }}" \
+            --project="${PROJECT_ID}" \
+            --region="${{ env.REGION }}" \
+            --image="${IMAGE}" \
+            --platform=managed \
+            --quiet \
+            --set-env-vars "${ENV_VARS}" \
+            --set-secrets "DATABASE_URL=DATABASE_URL:latest"

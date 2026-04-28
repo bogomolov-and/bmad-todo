@@ -23,6 +23,9 @@ vitest.config.*.timestamp*
 .DS_Store
 *.log
 
+# Terraform (local plugin cache)
+**/.terraform/
+
 # Playwright
 **/test-results
 **/playwright-report

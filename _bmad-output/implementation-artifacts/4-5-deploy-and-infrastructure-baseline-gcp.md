@@ -1,6 +1,6 @@
 # Story 4.5: Deploy and Infrastructure Baseline (GCP)
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -26,18 +26,18 @@ so that **the MVP matches the architecture deployment model**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Terraform layout** (AC: 1, 2, 5, 6)
-  - [ ] Add **`infra/terraform/`** with minimal modules or flat `.tf` files; **Artifact Registry** + **Cloud Run** + **IAM** baseline; variables for project/region.
-- [ ] **AC2 — Terraform README** (AC: 2, 5)
-  - [ ] **`infra/terraform/README.md`**: plan/apply, variables, auth, secrets policy, out-of-scope notes.
-- [ ] **AC3 — Container + API image** (AC: 3, 6)
-  - [ ] **`Dockerfile`** (or **`apps/api/Dockerfile`**) multi-stage: Node 24, **`prisma generate`**, **`nx build api`** or dist copy, runtime **`node`** entry; healthcheck optional; document **`DATABASE_URL`** at runtime for Cloud Run.
-- [ ] **AC4 — Deploy workflow** (AC: 3, 5)
-  - [ ] **`.github/workflows/`** deploy workflow: build/push image, migrate step, deploy Cloud Run; document required secrets; use **OIDC** to GCP where possible (no long-lived JSON keys in repo).
-- [ ] **AC5 — Web deploy path** (AC: 4)
-  - [ ] Document chosen **`web`** hosting path and env (**`VITE_API_URL`**, **`CORS_ORIGINS`**) in **`README.md`** and/or **`infra/terraform/README.md`**.
-- [ ] **AC6 — Verification** (AC: 6)
-  - [ ] Run **`nx`** lint/tests/build; **`terraform fmt -check`** on **`infra/terraform`**.
+- [x] **AC1 — Terraform layout** (AC: 1, 2, 5, 6)
+  - [x] Add **`infra/terraform/`** with minimal modules or flat `.tf` files; **Artifact Registry** + **Cloud Run** + **IAM** baseline; variables for project/region.
+- [x] **AC2 — Terraform README** (AC: 2, 5)
+  - [x] **`infra/terraform/README.md`**: plan/apply, variables, auth, secrets policy, out-of-scope notes.
+- [x] **AC3 — Container + API image** (AC: 3, 6)
+  - [x] **`Dockerfile`** (or **`apps/api/Dockerfile`**) multi-stage: Node 24, **`prisma generate`**, **`nx build api`** or dist copy, runtime **`node`** entry; healthcheck optional; document **`DATABASE_URL`** at runtime for Cloud Run.
+- [x] **AC4 — Deploy workflow** (AC: 3, 5)
+  - [x] **`.github/workflows/`** deploy workflow: build/push image, migrate step, deploy Cloud Run; document required secrets; use **OIDC** to GCP where possible (no long-lived JSON keys in repo).
+- [x] **AC5 — Web deploy path** (AC: 4)
+  - [x] Document chosen **`web`** hosting path and env (**`VITE_API_URL`**, **`CORS_ORIGINS`**) in **`README.md`** and/or **`infra/terraform/README.md`**.
+- [x] **AC6 — Verification** (AC: 6)
+  - [x] Run **`nx`** lint/tests/build; **`terraform fmt -check`** on **`infra/terraform`**.
 
 ## Dev Notes
 
@@ -86,13 +86,28 @@ so that **the MVP matches the architecture deployment model**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (DS / dev-story execution for Story 4.5)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- Terraform baseline: Artifact Registry, Cloud Run v2, runtime SA + `logging.logWriter`, Secret Manager secret `DATABASE_URL` + `secretAccessor` for runtime SA, public `run.invoker` for MVP browser access.
+- API image: `apps/api/Dockerfile` from repo root after `nx build api --configuration=production`; `prisma.container.config.ts` for image-time `prisma generate`; OpenSSL installed in slim image for Prisma engines.
+- Deploy workflow: `workflow_dispatch`, OIDC auth, migrate via GitHub `DATABASE_URL`, Cloud Run deploy with Secret Manager `DATABASE_URL:latest` and optional `CORS_ORIGINS` repo variable.
+- Web: README documents **static hosting** (Firebase or GCS+LB/CDN), `VITE_API_URL`, and `CORS_ORIGINS` alignment.
+
 ### File List
+
+- `infra/terraform/main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`, `.terraform.lock.hcl`
+- `apps/api/Dockerfile`, `apps/api/prisma.container.config.ts`
+- `.dockerignore`
+- `.github/workflows/deploy.yml`
+- `.gitignore` (ignore `**/.terraform/`)
+- `README.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/ai-integration-log.md`
+- `_bmad-output/implementation-artifacts/4-5-deploy-and-infrastructure-baseline-gcp.md`
 
 ## Project context reference
 
@@ -100,8 +115,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+**review** — Run **`[CR]`** on this story, then mark **done** after merge.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.5** GCP / Terraform / deploy baseline pack; sprint **`4-5` → `ready-for-dev`** (sprint keys reordered so **4-5** precedes **4-3** for dependency order).
+- **2026-04-28:** DS — Terraform + Secret Manager wiring, API Dockerfile + Prisma container config, deploy workflow (OIDC), root README deploy + web static path; verification: `nx` lint/tests/build web+api, `terraform fmt -check` + `terraform validate` (Docker), Docker image build smoke.
