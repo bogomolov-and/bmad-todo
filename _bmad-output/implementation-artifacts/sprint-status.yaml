@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (DS: story 4-5 ready-for-dev → review; GCP Terraform + deploy workflow + API Dockerfile)
+# last_updated: 2026-04-28 (CR: story 4-5 review → done; Terraform lifecycle fix for CI drift)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -57,6 +57,6 @@ development_status:
   4-1-end-to-end-error-state-coverage: done
   4-2-validate-performance-and-responsiveness-baseline: done
   4-4-ci-coverage-and-e2e-baseline: done
-  4-5-deploy-and-infrastructure-baseline-gcp: review
+  4-5-deploy-and-infrastructure-baseline-gcp: done
   4-3-mvp-acceptance-and-release-readiness-check: backlog
   epic-4-retrospective: optional

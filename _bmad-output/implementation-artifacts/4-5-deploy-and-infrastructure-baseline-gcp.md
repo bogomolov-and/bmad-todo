@@ -1,6 +1,6 @@
 # Story 4.5: Deploy and Infrastructure Baseline (GCP)
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -113,11 +113,29 @@ Composer (DS / dev-story execution for Story 4.5)
 
 - No **`project-context.md`** in repo; **`architecture.md`** + epics + prior story files are normative.
 
+## Code review (CR)
+
+**Verdict: Approve** (one patch applied from review).
+
+| Layer | Severity | Finding | Resolution |
+|-------|----------|---------|------------|
+| Acceptance / ops | **Blocker** | `google_cloud_run_v2_service` omits `DATABASE_URL` from HCL while CI adds it via `--set-secrets`; a later `terraform apply` would strip the secret (and could reset the image to `var.api_image`). | Added `lifecycle { ignore_changes = [template] }` on the Cloud Run service; documented in `infra/terraform/README.md`. |
+| Edge case | Should-fix (doc) | `CORS_ORIGINS` can contain commas; `--set-env-vars` uses comma as delimiter and can break multi-origin values. | Document: use a single origin, or avoid commas in the variable until CI uses a different `gcloud` delimiter (e.g. `^|^`). |
+| Supply chain | Nit | `actions/checkout@v4`, `google-github-actions/*@v2` are floating major tags, not commit SHAs. | Defer: pin to immutable SHAs in a hardening pass if org policy requires. |
+| Terraform lock | Nit | `.terraform.lock.hcl` was generated on one platform; other arches may prompt on `terraform init`. | Defer: run `terraform providers lock` for required platforms in CI if needed. |
+| Security | Acknowledged | `roles/run.invoker` for `allUsers` is correct for a public API MVP; orgs with `constraints/iam.allowedPolicyMemberDomains` may block `allUsers`. | Documented implicitly in README out-of-scope; tighten when auth lands. |
+
+### File List (CR follow-up)
+
+- `infra/terraform/main.tf` — `lifecycle.ignore_changes` for Cloud Run `template`
+- `infra/terraform/README.md` — note on TF + CI ownership of the revision template
+
 ## Story completion status
 
-**review** — Run **`[CR]`** on this story, then mark **done** after merge.
+**done** — CR approved; merge when ready.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.5** GCP / Terraform / deploy baseline pack; sprint **`4-5` → `ready-for-dev`** (sprint keys reordered so **4-5** precedes **4-3** for dependency order).
 - **2026-04-28:** DS — Terraform + Secret Manager wiring, API Dockerfile + Prisma container config, deploy workflow (OIDC), root README deploy + web static path; verification: `nx` lint/tests/build web+api, `terraform fmt -check` + `terraform validate` (Docker), Docker image build smoke.
+- **2026-04-28:** CR — Approve; **patch** Cloud Run **`lifecycle.ignore_changes = [template]`** + README note (Terraform vs CI drift on revision template).

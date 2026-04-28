@@ -42,6 +42,8 @@ terraform apply -var="project_id=YOUR_PROJECT_ID"
 
 Remote state is **intentionally not** configured here; use a GCS backend or Terraform Cloud in a follow-up if you need shared state.
 
+**Cloud Run + CI:** The `google_cloud_run_v2_service` resource uses **`lifecycle.ignore_changes = [template]`** so **`terraform apply`** does not overwrite revision fields that **GitHub Actions** sets (`--image`, `--set-secrets`, `--set-env-vars`). The first apply still creates the service from HCL; after that, change runtime settings via **CI** or temporarily remove the `lifecycle` block if you intentionally want Terraform to own the full template again (e.g. `cors_origins` updates).
+
 Validation without a configured backend:
 
 ```bash
@@ -85,7 +87,7 @@ The deploy workflow expects:
 | `GCP_SERVICE_ACCOUNT_EMAIL` | secret | Deployer service account email (`google-github-actions/auth` `service_account` input). |
 | `GCP_PROJECT_ID` | secret | Target GCP project id. |
 | `DATABASE_URL` | secret | Postgres URL for **`prisma migrate deploy`** in CI only. |
-| `CORS_ORIGINS` | variable (optional) | Repository variable; comma-separated production origins for **`CORS_ORIGINS`** on Cloud Run. |
+| `CORS_ORIGINS` | variable (optional) | Repository variable; production value for **`CORS_ORIGINS`** on Cloud Run. **Avoid commas inside a single origin** (the deploy step uses comma-separated `gcloud --set-env-vars`); for multiple origins, prefer a follow-up that uses an alternate delimiter or Secret Manager. |
 
 Create a **Workload Identity Pool** + **provider** + **IAM binding** so the GitHub OIDC subject can impersonate the deployer SA. The deployer SA typically needs **`roles/run.admin`**, **`roles/artifactregistry.writer`** on the Docker repository (or project-level equivalent), and **`roles/iam.serviceAccountUser`** on the **runtime** service account Terraform outputs (`runtime_service_account_email`) so Cloud Run can be updated to use that identity.
 

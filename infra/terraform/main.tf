@@ -78,6 +78,13 @@ resource "google_cloud_run_v2_service" "api" {
   depends_on = [
     google_project_iam_member.api_cloudrun_logging,
   ]
+
+  # CI (`gcloud run deploy`) updates image, secrets, and env on the revision. Without
+  # this, a later `terraform apply` would reconcile back to HCL and strip DATABASE_URL
+  # (not declared here) and reset the image to `var.api_image`.
+  lifecycle {
+    ignore_changes = [template]
+  }
 }
 
 resource "google_cloud_run_v2_service_iam_member" "api_invoker_public" {
