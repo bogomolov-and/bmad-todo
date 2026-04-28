@@ -1,6 +1,6 @@
 # Story 3.5: Accessibility Baseline for Todo Flows
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -92,7 +92,7 @@ so that **the app is usable without a mouse alone**.
 
 ### Agent Model Used
 
-Composer (Cursor agent)
+Composer (Cursor agent); CR same.
 
 ### Debug Log References
 
@@ -103,6 +103,7 @@ Composer (Cursor agent)
 - **`vitest-setup.ts`** + **`expect.extend(vitest-axe/matchers)`**; **`todo-a11y.spec.tsx`**: axe on mounted **`TodoListScreen`** with todos; **`color-contrast`** disabled in axe options (jsdom + comment references WCAG **1.4.3** + README manual smoke).
 - **`TodoAddForm`:** **`slotProps.formHelperText.role="alert"`** when **`serverError`** is shown (API failures announced; client-only validation unchanged).
 - **README:** **Accessibility smoke (release)** + **`nx run web:lint`** in commands table; **E2E axe** deferred to **Story 4.4**.
+- **CR:** Removed unused **`eslint-plugin-react`** (not referenced in **`eslint.config.mjs`**). Pinned **`@eslint/js`** to **9.x** to match **`eslint@9`** and avoid **`peerOptional` eslint@10** install failures.
 
 ### File List
 
@@ -126,9 +127,10 @@ Composer (Cursor agent)
 
 ## Story completion status
 
-**review** — Dev-story complete; run **`[CR]`** before **`done`**.
+**done** — Code review passed (**2026-04-28**). Epic **3** complete (all stories **done**).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **3.5** accessibility baseline pack.
 - **2026-04-28:** Dev-story — ESLint + **jsx-a11y**, **vitest-axe**, README smoke, form **`role="alert"`** on API errors (**Story 3.5**).
+- **2026-04-28:** CR — Approve; **`@eslint/js` 9.x** + drop unused **`eslint-plugin-react`**; sprint **`3-5` → `done`**, **`epic-3` → `done`**.
