@@ -4,6 +4,9 @@ import { workspaceRoot } from '@nx/devkit';
 
 // For CI, you may want to set BASE_URL to the deployed application.
 const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+/** Baked into `nx build web` for preview; must match where the API listens in E2E. */
+const viteApiUrl =
+  process.env['VITE_API_URL'] ?? 'http://127.0.0.1:3000';
 
 /**
  * Read environment variables from file.
@@ -14,55 +17,48 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const isCi = Boolean(process.env.CI);
+
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
+  workers: isCi ? 1 : undefined,
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL,
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  /* Run your local dev server before starting the tests */
+  /* Build + preview so `VITE_API_URL` is embedded (preview alone reuses an old build). */
   webServer: {
-    command: 'npx nx run web:preview',
+    command: 'npx nx build web && npx nx run web:preview',
     url: 'http://localhost:4200',
-    reuseExistingServer: true,
     cwd: workspaceRoot,
+    reuseExistingServer: !isCi,
+    timeout: 120_000,
+    env: {
+      ...process.env,
+      VITE_API_URL: viteApiUrl,
+    },
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-
-    // Uncomment for mobile browsers support
-    /* {
-      name: 'Mobile Chrome',
-      use: { ...devices['Pixel 5'] },
-    },
-    {
-      name: 'Mobile Safari',
-      use: { ...devices['iPhone 12'] },
-    }, */
-
-    // Uncomment for branded browsers
-    /* {
-      name: 'Microsoft Edge',
-      use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    },
-    {
-      name: 'Google Chrome',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    } */
-  ],
+  projects: isCi
+    ? [
+        {
+          name: 'chromium',
+          use: { ...devices['Desktop Chrome'] },
+        },
+      ]
+    : [
+        {
+          name: 'chromium',
+          use: { ...devices['Desktop Chrome'] },
+        },
+        {
+          name: 'firefox',
+          use: { ...devices['Desktop Firefox'] },
+        },
+        {
+          name: 'webkit',
+          use: { ...devices['Desktop Safari'] },
+        },
+      ],
 });

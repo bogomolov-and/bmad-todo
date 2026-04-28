@@ -39,6 +39,9 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../../coverage/apps/web',
       provider: 'v8' as const,
+      thresholds: {
+        statements: 70,
+      },
     },
   },
 }));

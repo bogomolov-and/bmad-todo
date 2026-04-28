@@ -60,7 +60,7 @@ npx prisma generate --config=apps/api/prisma.config.ts
 | `npx nx run web:lint` | ESLint + **jsx-a11y** for **`apps/web`** |
 | `npx nx test api` | Vitest (api, node) |
 | `npx nx run web:test --coverage` | Web tests with **v8** coverage |
-| `npx nx run api:test --coverage` | API tests with **v8** coverage |
+| `npx nx run api:test --coverage` | API tests with **v8** coverage (≥ **70%** statements when **`DATABASE_URL`** or **`CI`** is set) |
 | `npx nx run web-e2e:e2e` | Playwright E2E for `web` (add `-- --project=chromium` to limit browsers) |
 | `npx nx build web` | Production build for SPA |
 | `npx nx build api` | Production build for API |
@@ -73,7 +73,28 @@ Manual checks before release (see `architecture.md` → **Accessibility**):
 1. **Keyboard only:** Tab through **New todo** → **Add** → list (**Delete** then completion **checkbox** per row) → complete add / toggle / delete flows; trigger a failing request and recover (e.g. retry after error).
 2. **Screen reader:** One pass with **VoiceOver** (macOS) or **NVDA** (Windows) on the same path.
 
-Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-jsx-a11y`** (`nx run web:lint`). **E2E axe** (`@axe-core/playwright`) is deferred to **Story 4.4** when the Playwright baseline is enforced in CI.
+Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-jsx-a11y`** (`nx run web:lint`). **E2E axe** (`@axe-core/playwright`) runs in **`apps/web-e2e`** (see **CI** below).
+
+## CI (GitHub Actions)
+
+Workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on **pull requests** and pushes to **`main`**: Postgres service, **`prisma migrate deploy`**, **`nx`** lint, **`nx … test --coverage`** for **`web`** and **`api`** (≥ **70%** statement coverage via Vitest **`v8`**), **`nx build`** for **`web`** and **`api`**, then starts the **API** and runs **Playwright** (**Chromium** only) + **axe** in **`web-e2e`**.
+
+**Local E2E (against a real API):** With Compose up and **`DATABASE_URL`** set, run the API, build the SPA with a correct **`VITE_API_URL`**, then **`web-e2e`** (the target depends on **`web:preview`**, which serves the last production build):
+
+```bash
+docker compose up -d
+export DATABASE_URL=postgresql://todo:todo@localhost:5432/todo
+npx nx serve api
+```
+
+In a second terminal:
+
+```bash
+VITE_API_URL=http://localhost:3000 npx nx build web
+npx nx run web-e2e:e2e -- --project=chromium
+```
+
+Install browsers once if needed: **`npx playwright install chromium`** (from repo root or **`apps/web-e2e`**).
 
 ## Performance and responsiveness baseline (release)
 

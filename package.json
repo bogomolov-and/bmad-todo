@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.2",
     "@eslint/js": "^9.39.4",
     "@nx/devkit": "22.7.0",
     "@nx/esbuild": "22.7.0",

@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
+const enforceCoverage =
+  Boolean(process.env['DATABASE_URL']) || Boolean(process.env['CI']);
+
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/api',
@@ -16,6 +19,13 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../../coverage/apps/api',
       provider: 'v8' as const,
+      ...(enforceCoverage
+        ? {
+            thresholds: {
+              statements: 70,
+            },
+          }
+        : {}),
     },
   },
 }));

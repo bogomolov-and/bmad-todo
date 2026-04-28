@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://todo:todo@localhost:5432/todo
+      VITE_API_URL: http://127.0.0.1:3000
+      CORS_ORIGINS: http://localhost:4200
+      CI: 'true'
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: todo
+          POSTGRES_PASSWORD: todo
+          POSTGRES_DB: todo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U todo -d todo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Prisma generate and migrate deploy
+        run: |
+          npx prisma generate --config=apps/api/prisma.config.ts
+          npx prisma migrate deploy --config=apps/api/prisma.config.ts
+
+      - run: npx nx run-many -t lint -p web,api
+
+      - run: npx nx run web:test --coverage
+
+      - run: npx nx run api:test --coverage
+
+      - run: npx nx run-many -t build -p web,api
+
+      - name: Start API for E2E
+        run: |
+          npx nx serve api &
+          for i in $(seq 1 60); do
+            if curl -sf "http://127.0.0.1:3000/api/health" > /dev/null; then
+              echo "API ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API failed to become ready"
+          exit 1
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+        working-directory: apps/web-e2e
+
+      - name: E2E (Chromium)
+        run: npx nx run web-e2e:e2e -- --project=chromium

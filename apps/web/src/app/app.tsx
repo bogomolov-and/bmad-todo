@@ -16,7 +16,7 @@ export function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Container maxWidth="sm" sx={{ py: 2 }}>
+      <Container maxWidth="sm" component="main" sx={{ py: 2 }}>
         <Stack spacing={2} divider={<Divider flexItem />}>
           <Stack spacing={1}>
             <Typography variant="h5" component="h1">
