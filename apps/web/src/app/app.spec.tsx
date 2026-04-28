@@ -14,15 +14,51 @@ function renderWithProviders(ui: ReactElement) {
   );
 }
 
+function urlString(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof Request) return input.url;
+  return input.href;
+}
+
 describe('App', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    const todos: { id: string; description: string; completed: boolean; createdAt: string }[] =
+      [];
     globalThis.fetch = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ data: { status: 'ok' } }), {
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = urlString(input);
+        const method =
+          init?.method ??
+          (input instanceof Request ? input.method : 'GET');
+        if (url.includes('/api/todos')) {
+          if (method === 'POST') {
+            const body = JSON.parse(String(init?.body ?? '{}')) as {
+              description?: string;
+            };
+            const t = {
+              id: '550e8400-e29b-41d4-a716-4466554400aa',
+              description: body.description ?? '',
+              completed: false,
+              createdAt: '2026-04-28T12:00:00.000Z',
+            };
+            todos.length = 0;
+            todos.push(t);
+            return new Response(JSON.stringify({ data: t }), {
+              status: 201,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+          return new Response(JSON.stringify({ data: [...todos] }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Response(JSON.stringify({ data: { status: 'ok' } }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
-        }),
+        });
+      },
     ) as unknown as typeof fetch;
   });
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api-error';
-import { apiGetJson } from './http';
+import { apiGetJson, apiPostJson } from './http';
 
 describe('apiGetJson', () => {
   afterEach(() => {
@@ -49,5 +49,55 @@ describe('apiGetJson', () => {
     ) as unknown as typeof fetch;
 
     await expect(apiGetJson('/api/health')).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('apiPostJson', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('returns parsed success envelope for 201', async () => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    const created = {
+      id: '550e8400-e29b-41d4-a716-446655440001',
+      description: 'New',
+      completed: false,
+      createdAt: '2026-04-28T12:00:00.000Z',
+    };
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ data: created }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    ) as unknown as typeof fetch;
+
+    const out = await apiPostJson<typeof created>('/api/todos', {
+      description: 'New',
+    });
+    expect(out.data.description).toBe('New');
+  });
+
+  it('throws ApiError on 400 error envelope', async () => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: { code: 'BAD_REQUEST', message: 'Description is required' },
+          }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } },
+        ),
+    ) as unknown as typeof fetch;
+
+    await expect(
+      apiPostJson('/api/todos', { description: '' }),
+    ).rejects.toMatchObject({
+      name: 'ApiError',
+      code: 'BAD_REQUEST',
+      message: 'Description is required',
+    });
   });
 });

@@ -13,24 +13,16 @@ function joinUrl(path: string): string {
 
 export type ApiSuccess<T> = { data: T };
 
-/**
- * GET JSON from the API. Non-OK responses throw {@link ApiError} from the error envelope.
- */
-export async function apiGetJson<T>(path: string): Promise<ApiSuccess<T>> {
-  const url = joinUrl(path);
-  const res = await fetch(url);
+async function parseResponseJson(res: Response): Promise<unknown> {
   const text = await res.text();
-  let json: unknown;
   try {
-    json = text.length > 0 ? JSON.parse(text) : null;
+    return text.length > 0 ? JSON.parse(text) : null;
   } catch {
-    json = null;
+    return null;
   }
+}
 
-  if (!res.ok) {
-    throw parseApiErrorBody(json);
-  }
-
+function ensureSuccessEnvelope(json: unknown): void {
   if (
     json === null ||
     typeof json !== 'object' ||
@@ -41,6 +33,44 @@ export async function apiGetJson<T>(path: string): Promise<ApiSuccess<T>> {
       message: 'The server returned an unexpected response',
     });
   }
+}
 
+/**
+ * GET JSON from the API. Non-OK responses throw {@link ApiError} from the error envelope.
+ */
+export async function apiGetJson<T>(path: string): Promise<ApiSuccess<T>> {
+  const url = joinUrl(path);
+  const res = await fetch(url);
+  const json = await parseResponseJson(res);
+
+  if (!res.ok) {
+    throw parseApiErrorBody(json);
+  }
+
+  ensureSuccessEnvelope(json);
+  return json as ApiSuccess<T>;
+}
+
+/**
+ * POST JSON to the API. Accepts **201 Created** (and other 2xx) with `{ "data": T }`.
+ * Non-OK responses throw {@link ApiError} from the error envelope.
+ */
+export async function apiPostJson<T>(
+  path: string,
+  body: unknown,
+): Promise<ApiSuccess<T>> {
+  const url = joinUrl(path);
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await parseResponseJson(res);
+
+  if (!res.ok) {
+    throw parseApiErrorBody(json);
+  }
+
+  ensureSuccessEnvelope(json);
   return json as ApiSuccess<T>;
 }
