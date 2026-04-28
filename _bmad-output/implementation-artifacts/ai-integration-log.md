@@ -35,3 +35,5 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | Story 3.2 `3-2-build-add-todo-interaction` | **`apiPostJson`**, **`useCreateTodo`**, **`TodoAddForm`**, list invalidate | web | Sprint **`3-2` → `review`**. | **`[CR]`**; then CS **`3-3`**. |
 | 2026-04-28 | CR / Story 3.2 | Adversarial review (AC + contract); **approve** | web | Sprint **`3-2` → `done`**. | CS **`3-3`** when ready. |
 | 2026-04-28 | CS Story 3.3 | Create-story pack for completion toggle (**`PATCH`**, mutation, list refresh) | web | Sprint **`3-3` → `ready-for-dev`**. | Run **`[DS]`** on `3-3-build-completion-toggle-interaction.md`. |
+| 2026-04-28 | Story 3.3 `3-3-build-completion-toggle-interaction` | **`apiPatchJson`**, **`useUpdateTodoCompletion`**, **`TodoListItem`** checkbox + row errors | web | Sprint **`3-3` → `review`**. | **`[CR]`**; then CS **`3-4`**. |
+| 2026-04-28 | CR / Story 3.3 | Adversarial review; **approve**; **`disabled={patch.isPending}`** on all completion checkboxes | web | Sprint **`3-3` → `done`**; avoids overlapping PATCH when **`variables`** tracks only the latest mutation. | CS **`3-4`** when ready. |

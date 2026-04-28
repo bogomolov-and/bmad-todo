@@ -1,6 +1,6 @@
 # Story 3.3: Build Completion Toggle Interaction
 
-Status: ready-for-dev
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -22,22 +22,22 @@ so that **I can track done vs active tasks**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — HTTP PATCH helper** (AC: 1, 2, 6)
-  - [ ] Add **`apiPatchJson<T>(path, body)`** in [Source: `apps/web/src/api/http.ts`] mirroring **`apiPostJson`**: **`method: 'PATCH'`**, **`Content-Type: application/json`**, parse **`{ data }`** on **2xx** (typically **200**), else **`parseApiErrorBody`**.
-  - [ ] Extend **`http.spec.ts`** with at least one **PATCH** success and one error response case.
-- [ ] **AC2 — Mutation hook** (AC: 1–3, 5)
-  - [ ] Add **`useUpdateTodoCompletion`** (name flexible) under **`apps/web/src/features/todos/`**: **`useMutation`** accepting **`{ id: string; completed: boolean }`**, calling **`apiPatchJson<Todo>(`/api/todos/${id}`, { completed })`** (encode path safely — UUIDs are URL-safe).
-  - [ ] **`onSuccess`**: **`invalidateQueries({ queryKey: todoQueryKeys.list() })`**; **`retry: false`**.
-  - [ ] Expose **`isPending`**, **`variables`**, **`error`** / reset for row-level UX per AC5.
-- [ ] **AC3 — Row UI** (AC: 1, 4, 5)
-  - [ ] Extract or implement **`TodoListItem`** (or inline in **`todo-list-screen.tsx`** if small): toggle control + description + status **`Chip`**; apply **`sx`** for completed vs active (e.g. **`textDecoration: completed ? 'line-through' : none`**, **`color: 'text.secondary'`** when completed).
-  - [ ] Wire **`TodoListScreen`** list map to use the new row component — [Source: `apps/web/src/features/todos/todo-list-screen.tsx`].
-- [ ] **AC4 — Accessibility prep** (AC: 1, 4)
-  - [ ] Toggle has an **accessible name** including todo context (e.g. **`inputProps={{ 'aria-label': `Mark "${description}" as ${completed ? 'active' : 'done'}` }}`** truncated if description is long). Prefer **`Checkbox`** + **`ListItemIcon`** / **`ListItemSecondaryAction`** patterns from MUI docs.
-- [ ] **AC5 — Integration tests** (AC: 6)
-  - [ ] New or extended **`*.spec.tsx`** under **`features/todos/`**; update **`app.spec.tsx`** **`fetch`** mock to handle **`PATCH`** if full-app tests exercise toggles.
-- [ ] **AC6 — Verification** (AC: 7)
-  - [ ] Run **`nx test web`** and **`nx test api`**.
+- [x] **AC1 — HTTP PATCH helper** (AC: 1, 2, 6)
+  - [x] Add **`apiPatchJson<T>(path, body)`** in [Source: `apps/web/src/api/http.ts`] mirroring **`apiPostJson`**: **`method: 'PATCH'`**, **`Content-Type: application/json`**, parse **`{ data }`** on **2xx** (typically **200**), else **`parseApiErrorBody`**.
+  - [x] Extend **`http.spec.ts`** with at least one **PATCH** success and one error response case.
+- [x] **AC2 — Mutation hook** (AC: 1–3, 5)
+  - [x] Add **`useUpdateTodoCompletion`** (name flexible) under **`apps/web/src/features/todos/`**: **`useMutation`** accepting **`{ id: string; completed: boolean }`**, calling **`apiPatchJson<Todo>(`/api/todos/${id}`, { completed })`** (encode path safely — UUIDs are URL-safe).
+  - [x] **`onSuccess`**: **`invalidateQueries({ queryKey: todoQueryKeys.list() })`**; **`retry: false`**.
+  - [x] Expose **`isPending`**, **`variables`**, **`error`** / reset for row-level UX per AC5.
+- [x] **AC3 — Row UI** (AC: 1, 4, 5)
+  - [x] Extract or implement **`TodoListItem`** (or inline in **`todo-list-screen.tsx`** if small): toggle control + description + status **`Chip`**; apply **`sx`** for completed vs active (e.g. **`textDecoration: completed ? 'line-through' : none`**, **`color: 'text.secondary'`** when completed).
+  - [x] Wire **`TodoListScreen`** list map to use the new row component — [Source: `apps/web/src/features/todos/todo-list-screen.tsx`].
+- [x] **AC4 — Accessibility prep** (AC: 1, 4)
+  - [x] Toggle has an **accessible name** on the real input (MUI **9**: **`slotProps={{ input: { 'aria-label': … } }}`**, not **`inputProps`** alone). Prefer **`Checkbox`** + **`ListItemIcon`** / **`ListItemSecondaryAction`** patterns from MUI docs.
+- [x] **AC5 — Integration tests** (AC: 6)
+  - [x] New or extended **`*.spec.tsx`** under **`features/todos/`**; update **`app.spec.tsx`** **`fetch`** mock to handle **`PATCH`** if full-app tests exercise toggles.
+- [x] **AC6 — Verification** (AC: 7)
+  - [x] Run **`nx test web`** and **`nx test api`**.
 
 ## Dev Notes
 
@@ -84,13 +84,27 @@ so that **I can track done vs active tasks**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **`apiPatchJson`** in **`http.ts`**; **`http.spec.ts`**: **200** + **404** PATCH cases.
+- **`use-update-todo-completion`**: **`useMutation`**, **`apiPatchJson`**, **`invalidateQueries`** on **`todoQueryKeys.list()`** — **no optimistic update** (server list refetch is source of truth).
+- **`TodoListItem`**: **`Checkbox`** with **`slotProps.input['aria-label']`** (MUI **9**); **`ListItem`** **`secondaryAction`**; strikethrough + **`text.secondary`** on primary when **`completed`**; row **`Alert`** on **`PATCH`** error; **`disabled={patch.isPending}`** on all rows (shared mutation avoids overlapping PATCHes); **`patch.reset()`** before retry when errored.
+- **`todo-completion-toggle.spec.tsx`**: PATCH body + refetch UI; **404** row message; **`app.spec.tsx`** **`PATCH`** mock for future UI tests.
+
 ### File List
+
+- `apps/web/src/api/http.ts`
+- `apps/web/src/api/http.spec.ts`
+- `apps/web/src/features/todos/use-update-todo-completion.ts`
+- `apps/web/src/features/todos/todo-list-item.tsx`
+- `apps/web/src/features/todos/todo-list-screen.tsx`
+- `apps/web/src/features/todos/todo-completion-toggle.spec.tsx`
+- `apps/web/src/app/app.spec.tsx`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ## Project context reference
 
@@ -98,4 +112,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Ultimate context engine analysis completed — comprehensive developer guide created.
+**done** — Code review passed (**2026-04-28**).
+
+## Change Log
+
+- **2026-04-28:** Dev-story — **`apiPatchJson`**, completion mutation, **`TodoListItem`** + tests (**Story 3.3**).
+- **2026-04-28:** CR — Approve; checkbox **`disabled={patch.isPending}`** (all rows) to avoid concurrent PATCH with one **`useMutation`**; sprint **`3-3` → `done`**.

@@ -74,3 +74,27 @@ export async function apiPostJson<T>(
   ensureSuccessEnvelope(json);
   return json as ApiSuccess<T>;
 }
+
+/**
+ * PATCH JSON to the API. Typical **200** with `{ "data": T }`.
+ * Non-OK responses throw {@link ApiError} from the error envelope.
+ */
+export async function apiPatchJson<T>(
+  path: string,
+  body: unknown,
+): Promise<ApiSuccess<T>> {
+  const url = joinUrl(path);
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await parseResponseJson(res);
+
+  if (!res.ok) {
+    throw parseApiErrorBody(json);
+  }
+
+  ensureSuccessEnvelope(json);
+  return json as ApiSuccess<T>;
+}

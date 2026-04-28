@@ -49,6 +49,28 @@ describe('App', () => {
               headers: { 'Content-Type': 'application/json' },
             });
           }
+          if (method === 'PATCH') {
+            const idMatch = /\/api\/todos\/([^/?#]+)/.exec(url);
+            const id = idMatch?.[1];
+            const body = JSON.parse(String(init?.body ?? '{}')) as {
+              completed?: boolean;
+            };
+            const idx = todos.findIndex((t) => t.id === id);
+            if (idx < 0 || typeof body.completed !== 'boolean') {
+              return new Response(
+                JSON.stringify({
+                  error: { code: 'NOT_FOUND', message: 'Todo not found' },
+                }),
+                { status: 404, headers: { 'Content-Type': 'application/json' } },
+              );
+            }
+            const updated = { ...todos[idx], completed: body.completed };
+            todos[idx] = updated;
+            return new Response(JSON.stringify({ data: updated }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
           return new Response(JSON.stringify({ data: [...todos] }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
