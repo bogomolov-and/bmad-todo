@@ -75,6 +75,10 @@ Manual checks before release (see `architecture.md` → **Accessibility**):
 
 Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-jsx-a11y`** (`nx run web:lint`). **E2E axe** (`@axe-core/playwright`) is deferred to **Story 4.4** when the Playwright baseline is enforced in CI.
 
+## Error states (manual QA)
+
+- **API down / wrong base URL:** Stop **`npx nx serve api`** while **`web`** is running, or set **`VITE_API_URL`** in **`apps/web/.env`** to a host that is not serving the API (then restart **`nx serve web`**). Expect a non-blocking health warning when **`/api/health`** fails, list load error with **Retry** on the todo screen, and create/toggle/delete errors with **Try again** or a second action after the API is back.
+
 ## Implementation tracking
 
 - Sprint: [`_bmad-output/implementation-artifacts/sprint-status.yaml`](./_bmad-output/implementation-artifacts/sprint-status.yaml)

@@ -1,3 +1,4 @@
+import Alert from '@mui/material/Alert';
 import CssBaseline from '@mui/material/CssBaseline';
 import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
@@ -29,6 +30,11 @@ export function App() {
                   ? 'unavailable'
                   : (health.data?.data.status ?? '—')}
             </Typography>
+            {health.isError ? (
+              <Alert severity="warning" role="alert" sx={{ mt: 0.5 }}>
+                API unreachable. Todos may not load until the API is available.
+              </Alert>
+            ) : null}
           </Stack>
           <TodoListScreen />
         </Stack>

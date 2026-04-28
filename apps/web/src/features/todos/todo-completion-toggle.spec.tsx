@@ -144,4 +144,64 @@ describe('Todo completion toggle', () => {
 
     expect(await screen.findByText(/todo not found/i)).toBeTruthy();
   });
+
+  it('PATCH succeeds after a failed PATCH when user retries', async () => {
+    const todoId = '550e8400-e29b-41d4-a716-446655440012';
+    const base = {
+      id: todoId,
+      description: 'Retry me',
+      completed: false,
+      createdAt: '2026-04-28T12:00:00.000Z',
+    };
+    let list: Todo[] = [{ ...base }];
+    let patchCount = 0;
+
+    globalThis.fetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = urlString(input);
+        const method = methodOf(input, init);
+        if (url.includes('/api/todos')) {
+          if (method === 'PATCH' && url.includes(todoId)) {
+            patchCount += 1;
+            if (patchCount === 1) {
+              return new Response(
+                JSON.stringify({
+                  error: { code: 'NOT_FOUND', message: 'Todo not found' },
+                }),
+                { status: 404, headers: { 'Content-Type': 'application/json' } },
+              );
+            }
+            const updated = { ...base, completed: true };
+            list = [updated];
+            return new Response(JSON.stringify({ data: updated }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+          return new Response(JSON.stringify({ data: list }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Response(JSON.stringify({ data: { status: 'ok' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      },
+    ) as unknown as typeof fetch;
+
+    renderWithQuery(<TodoListScreen />);
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: /mark "retry me" as done/i,
+    });
+    fireEvent.click(checkbox);
+    expect(await screen.findByText(/todo not found/i)).toBeTruthy();
+
+    fireEvent.click(checkbox);
+
+    await waitFor(() => {
+      expect((checkbox as HTMLInputElement).checked).toBe(true);
+    });
+  });
 });

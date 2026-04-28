@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -115,5 +115,51 @@ describe('TodoListScreen', () => {
     expect(await screen.findByRole('list', { name: /todo list/i })).toBeTruthy();
     expect(screen.getByText('Buy milk')).toBeTruthy();
     expect(screen.getByText('Active')).toBeTruthy();
+  });
+
+  it('Retry refetches todos after list GET fails', async () => {
+    const todo = {
+      id: '550e8400-e29b-41d4-a716-4466554400bb',
+      description: 'Recovered',
+      completed: false,
+      createdAt: '2026-04-28T12:00:00.000Z',
+    };
+    let getCount = 0;
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = urlString(input);
+      if (url.includes('/api/todos')) {
+        getCount += 1;
+        if (getCount === 1) {
+          return new Response(
+            JSON.stringify({
+              error: { code: 'BAD_GATEWAY', message: 'Bad gateway' },
+            }),
+            { status: 502, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(JSON.stringify({ data: [todo] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ data: { status: 'ok' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as unknown as typeof fetch;
+
+    renderWithQuery(<TodoListScreen />);
+
+    expect(await screen.findByText(/bad gateway/i)).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /retry loading todos/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Recovered')).toBeTruthy();
+    });
+    expect(screen.getByRole('list', { name: /todo list/i })).toBeTruthy();
   });
 });

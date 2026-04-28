@@ -1,6 +1,6 @@
 # Story 4.1: End-to-End Error State Coverage
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -30,18 +30,18 @@ so that **failures do not block core task flow**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — List error + Retry** (AC: 1, 6)
-  - [ ] Wire **`useTodosList`** **`refetch`** (or equivalent) into **`TodoListScreen`** error UI; **`Button`** “Retry” / **`aria-label`**.
-- [ ] **AC2 — Create + row errors** (AC: 2–3, 6)
-  - [ ] Audit **`TodoAddForm`** and **`TodoListItem`**; tighten copy or add **Retry** where AC requires.
-- [ ] **AC3 — App health (optional)** (AC: 4)
-  - [ ] Minimal **`Alert`** or copy tweak in **`App`** if health fails — or document “no change” with rationale in Dev Agent Record.
-- [ ] **AC4 — Tests** (AC: 6–7)
-  - [ ] New **`*.spec.tsx`** or extend existing todo specs for list retry + one recovery path.
-- [ ] **AC5 — README (optional)** (AC: 8)
-  - [ ] Add manual simulation note if missing.
-- [ ] **AC6 — Verification** (AC: 7)
-  - [ ] Run **`nx run web:lint`**, **`nx test web`**, **`nx test api`**.
+- [x] **AC1 — List error + Retry** (AC: 1, 6)
+  - [x] Wire **`useTodosList`** **`refetch`** (or equivalent) into **`TodoListScreen`** error UI; **`Button`** “Retry” / **`aria-label`**.
+- [x] **AC2 — Create + row errors** (AC: 2–3, 6)
+  - [x] Audit **`TodoAddForm`** and **`TodoListItem`**; tighten copy or add **Retry** where AC requires.
+- [x] **AC3 — App health (optional)** (AC: 4)
+  - [x] Minimal **`Alert`** or copy tweak in **`App`** if health fails — or document “no change” with rationale in Dev Agent Record.
+- [x] **AC4 — Tests** (AC: 6–7)
+  - [x] New **`*.spec.tsx`** or extend existing todo specs for list retry + one recovery path.
+- [x] **AC5 — README (optional)** (AC: 8)
+  - [x] Add manual simulation note if missing.
+- [x] **AC6 — Verification** (AC: 7)
+  - [x] Run **`nx run web:lint`**, **`nx test web`**, **`nx test api`**.
 
 ## Dev Notes
 
@@ -92,13 +92,32 @@ so that **failures do not block core task flow**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent).
 
 ### Debug Log References
 
+_(none)_
+
 ### Completion Notes List
 
+- **`TodoListScreen`:** list error uses **`ApiError.message`** when applicable; **Retry** calls **`query.refetch()`**, **`aria-label="Retry loading todos"`**, disabled while **`query.isFetching`**.
+- **`TodoAddForm`:** after failed create, **Try again** **`create.reset()`**; submit remains usable.
+- **`TodoListItem`:** existing toggle/delete **`reset()`** before **`mutate`** satisfies obvious retry (AC3); no extra row button added.
+- **`App`:** **`Alert`** when **`useApiHealth`** **`isError`** (API unreachable guidance).
+- **Tests:** list GET fail → Retry → list; POST fail → Try again → success; PATCH fail → second toggle succeeds.
+- **Verification:** **`nx run web:lint`**, **`nx test web`**, **`nx test api`** all green.
+
 ### File List
+
+- `apps/web/src/features/todos/todo-list-screen.tsx`
+- `apps/web/src/features/todos/todo-add-form.tsx`
+- `apps/web/src/app/app.tsx`
+- `apps/web/src/features/todos/todo-list-screen.spec.tsx`
+- `apps/web/src/features/todos/todo-add-form.spec.tsx`
+- `apps/web/src/features/todos/todo-completion-toggle.spec.tsx`
+- `README.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/ai-integration-log.md`
 
 ## Project context reference
 
@@ -106,8 +125,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Create-story complete; run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+**review** — Implementation complete; run **`[CR]`** for adversarial review, then mark **done** after merge.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.1** error-state coverage pack.
+- **2026-04-28:** Dev-story (**DS**) — list retry, create try-again, health **`Alert`**, RTL specs, README manual QA note; sprint **`4-1` → `review`**.

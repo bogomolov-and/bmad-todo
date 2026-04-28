@@ -48,6 +48,7 @@ export function TodoAddForm() {
 
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate>
+      <Stack spacing={1}>
       <Stack
         direction="row"
         spacing={1}
@@ -91,6 +92,17 @@ export function TodoAddForm() {
         >
           Add
         </Button>
+      </Stack>
+      {create.isError && !create.isPending ? (
+        <Button
+          type="button"
+          variant="outlined"
+          size="small"
+          onClick={() => create.reset()}
+        >
+          Try again
+        </Button>
+      ) : null}
       </Stack>
     </Box>
   );

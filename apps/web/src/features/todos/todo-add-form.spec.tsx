@@ -132,4 +132,68 @@ describe('Add todo (TodoListScreen + POST)', () => {
       expect(screen.getByText('Description is required')).toBeTruthy();
     });
   });
+
+  it('Try again clears create error so a later submit can succeed', async () => {
+    let postCount = 0;
+    let list: Todo[] = [];
+
+    globalThis.fetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = urlString(input);
+        const method = methodOf(input, init);
+        if (url.includes('/api/todos')) {
+          if (method === 'POST') {
+            postCount += 1;
+            if (postCount === 1) {
+              return new Response(
+                JSON.stringify({
+                  error: { code: 'INTERNAL', message: 'Server error' },
+                }),
+                { status: 500, headers: { 'Content-Type': 'application/json' } },
+              );
+            }
+            const body = JSON.parse(String(init?.body ?? '{}')) as {
+              description?: string;
+            };
+            const t: Todo = {
+              id: '550e8400-e29b-41d4-a716-4466554400cc',
+              description: body.description ?? '',
+              completed: false,
+              createdAt: '2026-04-28T12:00:00.000Z',
+            };
+            list = [t];
+            return new Response(JSON.stringify({ data: t }), {
+              status: 201,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+          return new Response(JSON.stringify({ data: list }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Response(JSON.stringify({ data: { status: 'ok' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      },
+    ) as unknown as typeof fetch;
+
+    renderWithQuery(<TodoListScreen />);
+
+    await screen.findByLabelText(/new todo/i);
+    fireEvent.change(screen.getByLabelText(/new todo/i), {
+      target: { value: 'Good task' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^add$/i }));
+
+    expect(await screen.findByText(/server error/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^try again$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^add$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Good task')).toBeTruthy();
+    });
+  });
 });
