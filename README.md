@@ -39,7 +39,7 @@ Run from the **repository root** (after `npm ci`). Uses the same **Compose** `DA
 | `npm run dev:stack` | **`db:up`** then **`dev`** (one command for local full stack processes). Copy **`.env.example`** → **`.env`** at the repo root so **`DATABASE_URL`** is set — the API loads that file on startup when run via Nx. |
 | `npm run build` | Production **`nx build`** for **`web`** and **`api`**. |
 | `npm run lint` | ESLint for **`web`** (incl. **jsx-a11y**) and **`api`** (`nx run-many -t lint -p web,api`). |
-| `npm run test` | Vitest for **`web`** and **`api`** (no coverage thresholds on API unless `DATABASE_URL` / `CI` set — see `apps/api/vitest.config.mts`). |
+| `npm run test` | Vitest for **`web`** and **`api`** (no coverage thresholds on API unless `DATABASE_URL` / `CI` set — see `apps/api/vitest.config.mts`). **`web`** tests load **MSW** via **`apps/web/src/vitest-setup.ts`** and default **`apps/web/src/test/handlers.ts`** for **`/api/*`** (hook specs; other specs may still stub **`fetch`**). |
 | `npm run test:web` / `npm run test:api` | Single-project tests. |
 | `npm run test:coverage` | **`web` + `api`** tests **with** coverage; sets **`DATABASE_URL`** + **`CI`** for API threshold behavior (aligns with CI). |
 | `npm run e2e` | Playwright **`web-e2e`** (Chromium). Requires API + production build of **`web`** with **`VITE_API_URL`** — see **Local E2E** under [**CI**](#ci-github-actions). |

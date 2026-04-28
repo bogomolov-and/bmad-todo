@@ -42,7 +42,7 @@
 | Fastify logging to stdout | Observability | **Met** |
 | Conventional Commits | Git workflow | **Met** (team practice + README) |
 | **ESLint `lint` target on `api`** | CI runs `lint` for affected apps | **Met** — `apps/api/eslint.config.mjs`, **`lint`** in `apps/api/project.json`, root **`npm run lint`** runs **`web`** + **`api`**. |
-| **MSW** for hook/API mocking in `web` tests | Test strategy (“preferred”) | **Not implemented** — tests use `fetch` mock / RTL patterns instead. *Acceptable MVP gap; add when hook tests need shared HTTP mocking.* |
+| **MSW** for hook/API mocking in `web` tests | Test strategy (“preferred”) | **Met** — `apps/web/src/test/handlers.ts`, `msw-server.ts`, **`vitest-setup.ts`** lifecycle, example **`use-create-todo.spec.tsx`**. |
 | **OpenAPI** from Fastify schemas | API doc phased plan (“after CRUD stabilizes”) | **Not implemented** (explicitly post-MVP phase in architecture). |
 | **Nightly** full test + E2E sweep | CI gates (“optional nightly”) | **Not implemented** — only PR/push `ci.yml`. *Optional per architecture.* |
 | **@axe-core/react** in Vitest | Accessibility (alternative to vitest-axe) | **N/A** — **vitest-axe** used; architecture allows either. |
@@ -68,7 +68,7 @@ Confirmed in [`mvp-release-readiness.md`](./mvp-release-readiness.md) §3.
 | Item | Why it is not a defect |
 |------|-------------------------|
 | OpenAPI / Swagger | Architecture defers to **after CRUD stabilizes**; contract covered by README + tests. |
-| MSW | **Preferred** for hook tests, not mandatory; no MSW in repo yet. |
+| MSW | **In repo** (Story **5-2**); RTL specs may still use **`fetch`** mocks where convenient. |
 | Nightly CI workflow | **Optional** in architecture. |
 | `@react/react` axe wrapper | **vitest-axe** satisfies the same acceptance intent. |
 | Third-party WCAG audit | Architecture: full audit **not** required for MVP. |
@@ -81,8 +81,8 @@ Confirmed in [`mvp-release-readiness.md`](./mvp-release-readiness.md) §3.
 Use this as seed material when you run **create-epics** / **correct-course** — not formal scope until PM accepts.
 
 1. **Developer experience:** extend **`package.json` scripts** (already added: `dev`, `dev:stack`, `test:*`, `check`, Prisma helpers); optional **Nx run targets** or **concurrently**-based variants if `run-many serve` is not enough on some shells.  
-2. **MSW** baseline for `apps/web` query-hook tests per architecture Test Strategy.  
-3. **OpenAPI** generation from Zod/Fastify (`@fastify/swagger` + publish pipeline) per API documentation phased plan.  
+2. **MSW** baseline for `apps/web` query-hook tests — **Done** (Story **`5-2`**).  
+3. **OpenAPI** generation from Zod/Fastify (`@fastify/swagger` + publish pipeline) per API documentation phased plan — tracked as Story **`5-3`** (`5-3-expose-openapi-docs-for-fastify-api.md`).  
 4. **Nightly** workflow (full `nx` graph test + E2E against Compose) per optional CI gate.  
 5. **npm audit / supply chain** chore or Dependabot policy (called out as known issue in MVP readiness).  
 6. **ESLint on `api`:** **Done** (Story **`5-1`**) — `apps/api/eslint.config.mjs` + Nx **`lint`**; same pattern as **`web`**.
