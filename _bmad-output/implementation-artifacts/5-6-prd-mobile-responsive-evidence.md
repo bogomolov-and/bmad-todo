@@ -1,6 +1,6 @@
 # Story 5.6: PRD Mobile / Responsive Evidence
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -17,9 +17,9 @@ so that **“works well across desktop and mobile” from the PRD is verifiable*
 
 ## Tasks / Subtasks
 
-- [ ] **AC1** — Run manual or Playwright viewport checks per widths; capture screenshots or written observations (store screenshots under a repo path only if team agrees; otherwise describe).
-- [ ] **AC2** — Write **`mobile-responsiveness-report.md`** with table or structured sections.
-- [ ] **AC3** — If failures: file follow-up stories or inline remediation; if pass: state explicitly.
+- [x] **AC1** — Run manual or Playwright viewport checks per widths; capture screenshots or written observations (store screenshots under a repo path only if team agrees; otherwise describe).
+- [x] **AC2** — Write **`mobile-responsiveness-report.md`** with table or structured sections.
+- [x] **AC3** — If failures: file follow-up stories or inline remediation; if pass: state explicitly.
 
 ## Dev Notes
 
@@ -30,12 +30,37 @@ so that **“works well across desktop and mobile” from the PRD is verifiable*
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Cursor agent (Composer)
+
+### Debug Log References
+
+_(none)_
 
 ### Completion Notes List
 
+- **`mobile-viewports.spec.ts`**: viewport-driven CRUD + error/retry; **`apiBase`** default **`127.0.0.1:3000`**.
+- **`mobile-responsiveness-report.md`**: matrices, **Pass**, no defects.
+- **`prd-compliance-matrix.md`**: **UX-6** / **G-2** updated.
+- **CR:** Refactored E2E to **`VIEWPORTS`** table + **`waitForApiAndClearTodos`**, **`runCrudFlow`**, **`installListGetFailureOnceRoute`** (less duplication, safer label escaping).
+
 ### File List
+
+- `_bmad-output/implementation-artifacts/mobile-responsiveness-report.md`
+- `apps/web-e2e/src/mobile-viewports.spec.ts`
+- `_bmad-output/implementation-artifacts/prd-compliance-matrix.md`
+- `_bmad-output/implementation-artifacts/5-6-prd-mobile-responsive-evidence.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+## Project context reference
+
+- Normative: **`todo-app-prd.md`** §6; **`apps/web-e2e`**.
+
+## Story completion status
+
+**done** — Accepted after code review.
 
 ## Change Log
 
-- **2026-04-28:** Create-story — Story **5.6**; sprint **`5-6-prd-mobile-responsive-evidence` → `ready-for-dev`**.
+- **2026-04-28:** Create-story — Story **5.6**; sprint **`ready-for-dev`**.
+- **2026-04-28:** Dev-story (**DS**) — Report, **`mobile-viewports.spec.ts`**, matrix **UX-6**; sprint **`review`**.
+- **2026-04-28:** Code review — DRY Playwright spec + report note; story + sprint **`done`**.

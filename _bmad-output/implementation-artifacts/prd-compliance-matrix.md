@@ -29,7 +29,7 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 | ID | PRD text (abridged) | Status | Evidence | Follow-up (partial / missing) |
 |----|---------------------|--------|----------|-------------------------------|
 | G-1 | Create, view, complete, delete with **no onboarding** | **partial** | Product behavior is implemented (empty state + core flows) — [`todo-list-screen.tsx`](../../apps/web/src/features/todos/todo-list-screen.tsx), [`todo-add-form.tsx`](../../apps/web/src/features/todos/todo-add-form.tsx); demo script — [`mvp-release-readiness.md`](./mvp-release-readiness.md) §4 | **Formal** “no guidance” UAT verdict aligns with **SM-1** — Story **5-8** (`uat-core-flows.md`). Until then, treat as strong **partial**, not audit-complete. |
-| G-2 | Responsive UI with **immediate visual feedback** | **met** | MUI + mutations disable/retry — list screen, [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx); TanStack Query hooks under `apps/web/src/features/todos/use-*.ts` | Optional: viewport evidence report — Story **5-6**. |
+| G-2 | Responsive UI with **immediate visual feedback** | **met** | MUI + mutations disable/retry — list screen, [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx); TanStack Query hooks under `apps/web/src/features/todos/use-*.ts`; viewport evidence — [`mobile-responsiveness-report.md`](./mobile-responsiveness-report.md). | Re-run report when layout or interaction timing changes materially. |
 | G-3 | **Persist** across refreshes and sessions | **met** | Postgres + Prisma — [`apps/api/README.md`](../../apps/api/README.md) persistence; [`apps/api/src/services/todos.service.ts`](../../apps/api/src/services/todos.service.ts); Story **2-5** | Formal expected-vs-actual report — Story **5-7** (`session-durability-report.md`). |
 | G-4 | **Maintainable / extensible** codebase | **met** | Nx monorepo, layered `web`/`api`, [`architecture.md`](../planning-artifacts/architecture.md), OpenAPI — [`apps/api/src/openapi/route-schemas.ts`](../../apps/api/src/openapi/route-schemas.ts) | Keep matrix updated when architecture changes (maintainer note in `architecture-alignment-summary.md` §6). |
 
@@ -44,7 +44,7 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 | UX-3 | Mark complete/incomplete with **obvious visual** differentiation | **met** | Checkbox + **Done** chip — [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx); [`todo-completion-toggle.spec.tsx`](../../apps/web/src/features/todos/todo-completion-toggle.spec.tsx) | — |
 | UX-4 | **Delete** safely and quickly | **met** | `DELETE` + dedicated per-row delete control (explicit action, no bulk-delete footgun) — [`todos.ts`](../../apps/api/src/app/routes/api/todos.ts); [`use-delete-todo.ts`](../../apps/web/src/features/todos/use-delete-todo.ts), [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx) | — |
 | UX-5 | **Loading and error** states for async ops | **met** | List loading/error + Retry — `todo-list-screen.tsx`; row errors — `todo-list-item.tsx`; E2E — [`apps/web-e2e/src/todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts) | — |
-| UX-6 | **Responsive** across desktop and mobile viewports | **partial** | Responsive layout via MUI; no dedicated multi-viewport sign-off artifact | Story **5-6** — `mobile-responsiveness-report.md` (375 / 768 / desktop + core flows). |
+| UX-6 | **Responsive** across desktop and mobile viewports | **met** | MUI layout — [`app.tsx`](../../apps/web/src/app/app.tsx); multi-viewport Playwright — [`mobile-viewports.spec.ts`](../../apps/web-e2e/src/mobile-viewports.spec.ts); report — [`mobile-responsiveness-report.md`](./mobile-responsiveness-report.md). | Re-run report when shell or list layout changes. |
 
 ---
 
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-28 (Stories **5-4**, **5-5**; **FR-1** → **met** after `createdAt` UI; CR: list-scoped **Created** assertion in tests.)
+**Last updated:** 2026-04-28 (Stories **5-4**–**5-6**; **FR-1** / **UX-6** evidence updated.)
