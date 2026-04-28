@@ -1,6 +1,6 @@
 # Story 4.4: CI, Coverage, and E2E Baseline
 
-Status: review
+Status: done
 
 ## Story
 
@@ -55,6 +55,10 @@ _(none)_
 - **E2E:** **`todo-flows.spec.ts`** + axe; DB cleanup in **`beforeEach`** via **`request`**; removed **`example.spec.ts`**.
 - **Playwright:** **`projects`** = Chromium only when **`CI`**; **`webServer`** runs **`nx run web:preview`** (**`reuseExistingServer: true`**). **`nx run web-e2e:e2e`** depends on **`web:preview`** per Nx plugin.
 
+### Code review record
+
+- **2026-04-28:** **[CR]** Adversarial review — **0** patch / **0** defer / **0** decision-needed after triage. Sprint **`4-4` → `done`**.
+
 ### File List
 
 - `apps/web/src/app/app.tsx`
@@ -72,8 +76,9 @@ _(none)_
 
 ## Story completion status
 
-**review** — Run **`[CR]`** then mark **done**.
+**done** — **`[CR]`** complete (clean review).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) + Dev-story (**DS**) — CI workflow, coverage thresholds, Playwright + axe, README.
+- **2026-04-28:** Code review (**CR**) — approve; sprint **`4-4` → `done`**.
