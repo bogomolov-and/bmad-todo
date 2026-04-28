@@ -66,7 +66,7 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 | ID | PRD text (abridged) | Status | Evidence | Follow-up |
 |----|---------------------|--------|----------|-----------|
 | **NFR-1** | Performance: near-instant; avoid lag for typical volumes | **met** | Story **4-2** artifact — [`4-2-validate-performance-and-responsiveness-baseline.md`](./4-2-validate-performance-and-responsiveness-baseline.md); readiness — [`mvp-release-readiness.md`](./mvp-release-readiness.md) | Revisit if PRD §13 numeric latency target is answered. |
-| **NFR-2** | Reliability: consistent across **refresh/sessions**; no conflicting UI/backend state | **met** | Persistence README; Prisma transactions; Query cache invalidation on mutations | Formal session report — Story **5-7**. |
+| **NFR-2** | Reliability: consistent across **refresh/sessions**; no conflicting UI/backend state | **met** | Persistence README; Prisma + Query invalidation; [**`session-durability-report.md`**](./session-durability-report.md). | Re-run report when persistence or fetch contract changes. |
 | **NFR-3** | Maintainability: straightforward architecture; **FE/BE separation** | **met** | `architecture.md`; `apps/web` vs `apps/api`; alignment summary §1–2 | — |
 | **NFR-4** | Extensibility: **not block** future auth / multi-user | **met** | UUID ids, service layer, Prisma schema — [`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schema.prisma) | Auth remains **out of scope** per PRD §4. |
 
@@ -78,7 +78,7 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 |----|---------------------|--------|----------|-----------|
 | TS-1 | §9 FE responsive CRUD + BE persistence + minimal schema | **met** | Stack per `architecture.md`; single `todos` table — `schema.prisma` | — |
 | SM-1 | Core actions **without guidance** | **partial** | Demo script + E2E cover flows — `mvp-release-readiness.md` §4; [`todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts) | Scripted UAT + explicit verdict — Story **5-8**. |
-| SM-2 | State **stable** across refreshes/sessions | **partial** | Implemented + documented — `apps/api/README.md` | Formal scenario matrix — Story **5-7**. |
+| SM-2 | State **stable** across refreshes/sessions | **met** | Same evidence as **NFR-2** — [`session-durability-report.md`](./session-durability-report.md); **`apps/api/README.md`** persistence. | Re-run when UX or storage model changes. |
 | SM-3 | **Clear** status / empty / loading / error | **met** | UX rows above; a11y — `todo-a11y.spec.tsx`, Playwright axe in `todo-flows.spec.ts` | — |
 | SM-4 | MVP feels **complete and usable** within minimal scope | **partial** | **4-3** readiness sign-off — `mvp-release-readiness.md` | PM acceptance + **5-8** UAT verdict closes narrative loop. |
 
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-28 (Stories **5-4**–**5-6**; **FR-1** / **UX-6** evidence updated.)
+**Last updated:** 2026-04-28 (Stories **5-4**–**5-7**; **NFR-2** / **SM-2** + session durability report.)

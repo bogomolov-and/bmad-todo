@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (5-6 mobile responsiveness CR + done)
+# last_updated: 2026-04-28 (5-7 session durability CR + done)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -68,7 +68,7 @@ development_status:
   5-4-prd-compliance-matrix-and-evidence: done
   5-5-prd-metadata-createdat-ux-completion: done
   5-6-prd-mobile-responsive-evidence: done
-  5-7-prd-refresh-session-stability-evidence: ready-for-dev
+  5-7-prd-refresh-session-stability-evidence: done
   5-8-prd-uat-script-core-flows: ready-for-dev
   5-9-docker-compose-full-app-parity: ready-for-dev
   5-10-e2e-baseline-five-plus-tests: ready-for-dev

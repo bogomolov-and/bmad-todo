@@ -1,6 +1,6 @@
 # Story 5.7: PRD Refresh / Session Stability Evidence
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -19,9 +19,9 @@ so that **PRD stability expectations are formally closed** with expected vs actu
 
 ## Tasks / Subtasks
 
-- [ ] **AC1** — Execute or reproduce scenarios locally; record actual behavior.
-- [ ] **AC2** — Author **`session-durability-report.md`** with clear expected/actual tables.
-- [ ] **AC3** — Add README link under persistence or QA section.
+- [x] **AC1** — Execute or reproduce scenarios locally; record actual behavior.
+- [x] **AC2** — Author **`session-durability-report.md`** with clear expected/actual tables.
+- [x] **AC3** — Add README link under persistence or QA section.
 
 ## Dev Notes
 
@@ -31,12 +31,38 @@ so that **PRD stability expectations are formally closed** with expected vs actu
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Cursor agent (Composer)
+
+### Debug Log References
+
+_(none)_
 
 ### Completion Notes List
 
+- **`session-durability-report.md`**: matrix for refresh, API restart, Compose **down** vs **down -v**; NFR-2 consistency row; verdict **Pass**.
+- **README** + **`apps/api/README.md`**: links to report from persistence sections.
+- **`prd-compliance-matrix.md`**: **NFR-2** / **SM-2** updated (**SM-2** **met** with report link).
+- **CR:** Clarified evidence basis (code/tests vs Compose semantics); fixed fragile PRD anchor.
+
 ### File List
+
+- `_bmad-output/implementation-artifacts/session-durability-report.md`
+- `_bmad-output/implementation-artifacts/5-7-prd-refresh-session-stability-evidence.md`
+- `_bmad-output/implementation-artifacts/prd-compliance-matrix.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `README.md`
+- `apps/api/README.md`
+
+## Project context reference
+
+- Normative: **`apps/api/README.md`** persistence; **PRD** NFR-2 / SM-2.
+
+## Story completion status
+
+**done** — Accepted after code review.
 
 ## Change Log
 
-- **2026-04-28:** Create-story — Story **5.7**; sprint **`5-7-prd-refresh-session-stability-evidence` → `ready-for-dev`**.
+- **2026-04-28:** Create-story — Story **5.7**; sprint **`ready-for-dev`**.
+- **2026-04-28:** Dev-story (**DS**) — **`session-durability-report.md`**, README links, matrix **NFR-2**/**SM-2**; sprint **`review`**.
+- **2026-04-28:** Code review — Evidence-basis note + PRD link; story + sprint **`done`**.

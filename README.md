@@ -56,7 +56,7 @@ Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `D
 
 **`VITE_API_URL` and dev proxy:** If you start **`nx serve web`** without **`VITE_API_URL`**, the app calls **`/api/...`** on port **4200**. **`apps/web/vite.config.mts`** proxies those paths to **`http://127.0.0.1:3000`** (override with **`VITE_API_PROXY_TARGET`**). If you omit **`VITE_API_URL`** but the API is not running on **3000**, you will see HTML responses and errors like **“The server returned an unexpected response”** — start **`nx serve api`** (or **`npm run dev`**) and ensure Postgres is up. Setting **`VITE_API_URL=http://localhost:3000`** (as in **`.env.example`**) skips the proxy and uses direct cross-origin calls (CORS must allow **4200**).
 
-**Persistence:** how data survives API restarts, Compose **down** vs **down -v**, and browser refresh vs server state — see [**Persistence and durability**](./apps/api/README.md#persistence-and-durability) in **`apps/api/README.md`**.
+**Persistence:** how data survives API restarts, Compose **down** vs **down -v**, and browser refresh vs server state — see [**Persistence and durability**](./apps/api/README.md#persistence-and-durability) in **`apps/api/README.md`**. Formal expected-vs-actual matrix: [**Session & refresh durability report**](./_bmad-output/implementation-artifacts/session-durability-report.md).
 
 **Todo metadata (`createdAt`):** the API includes **`createdAt`** (ISO 8601) on every todo. The SPA shows **Created** with a localized date/time under each row (`<time dateTime="…">`). The list follows the API order (**oldest first** — `createdAt` ascending). See [**`apps/web/README.md`**](./apps/web/README.md#todo-metadata-createdat).
 
