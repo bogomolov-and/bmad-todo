@@ -54,6 +54,8 @@ docker compose up -d
 
 Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `DATABASE_URL` matches the Compose service in [`docker-compose.yml`](./docker-compose.yml).
 
+**`VITE_API_URL` and dev proxy:** If you start **`nx serve web`** without **`VITE_API_URL`**, the app calls **`/api/...`** on port **4200**. **`apps/web/vite.config.mts`** proxies those paths to **`http://127.0.0.1:3000`** (override with **`VITE_API_PROXY_TARGET`**). If you omit **`VITE_API_URL`** but the API is not running on **3000**, you will see HTML responses and errors like **“The server returned an unexpected response”** — start **`nx serve api`** (or **`npm run dev`**) and ensure Postgres is up. Setting **`VITE_API_URL=http://localhost:3000`** (as in **`.env.example`**) skips the proxy and uses direct cross-origin calls (CORS must allow **4200**).
+
 **Persistence:** how data survives API restarts, Compose **down** vs **down -v**, and browser refresh vs server state — see [**Persistence and durability**](./apps/api/README.md#persistence-and-durability) in **`apps/api/README.md`**.
 
 ## Prisma (Todo model)
