@@ -175,4 +175,16 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
     const body = JSON.parse(res.payload) as { error: { code: string } };
     expect(body.error.code).toBe('BAD_REQUEST');
   });
+
+  it('PATCH rejects description over max length with 400 BAD_REQUEST', async () => {
+    const row = await prisma.todo.create({ data: { description: 'patched' } });
+    const res = await fastify.inject({
+      method: 'PATCH',
+      url: `/api/todos/${row.id}`,
+      payload: { description: 'x'.repeat(TODO_DESCRIPTION_MAX_LENGTH + 1) },
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
 });

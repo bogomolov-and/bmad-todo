@@ -3,8 +3,7 @@ import type { TodoPatchBody } from '../schemas/todo.schemas';
 import {
   createTodo as persistTodo,
   findAllTodosForList,
-  findTodoById,
-  updateTodo as persistTodoUpdate,
+  patchTodoById,
 } from '../repositories/todos.repository';
 
 export type TodoListItemJson = {
@@ -43,10 +42,9 @@ export async function updateTodoById(
   id: string,
   patch: TodoPatchBody,
 ): Promise<{ ok: true; todo: TodoListItemJson } | { ok: false; reason: 'not_found' }> {
-  const existing = await findTodoById(prisma, id);
-  if (!existing) {
+  const row = await patchTodoById(prisma, id, patch);
+  if (!row) {
     return { ok: false, reason: 'not_found' };
   }
-  const row = await persistTodoUpdate(prisma, id, patch);
   return { ok: true, todo: todoToJson(row) };
 }
