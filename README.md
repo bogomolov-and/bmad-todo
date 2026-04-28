@@ -75,6 +75,16 @@ Manual checks before release (see `architecture.md` → **Accessibility**):
 
 Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-jsx-a11y`** (`nx run web:lint`). **E2E axe** (`@axe-core/playwright`) is deferred to **Story 4.4** when the Playwright baseline is enforced in CI.
 
+## Performance and responsiveness baseline (release)
+
+Manual checks before release (see `architecture.md` → **Performance** / **Cross-Cutting Concerns**). Stack already favors fast interactions: Vite, TanStack Query with a short list **`staleTime`** (see [`use-todos-list.ts`](./apps/web/src/features/todos/use-todos-list.ts)), MUI layout that wraps on narrow viewports.
+
+1. **Production-shaped preview:** Run **`npx nx build web`** then **`npx nx preview web`** (or your static host). Confirm first paint and **Todo** shell load without multi-second blocking spinners on a warm API.
+2. **Core CRUD latency:** With the API up, exercise **list** (initial load + **Retry** if tested), **add**, **toggle**, **delete** — each should complete in **under ~1s** perceived time on a typical laptop under normal load.
+3. **Personal-scale list:** Seed **roughly 20–50** todos (repeat add or script **`POST /api/todos`**). Scroll and interact; there should be **no major UI freeze** or seconds-long stalls for this MVP scale.
+4. **Narrow viewport:** Resize the browser below **400px** width (or use device emulation). **New todo** field and row actions should remain **reachable** without horizontal overflow breaking the layout.
+5. **Observations (optional):** Record date, environment, and any latency or jank notes in the **AI integration log** or your release ticket if something misses the bar.
+
 ## Error states (manual QA)
 
 - **API down / wrong base URL:** Stop **`npx nx serve api`** while **`web`** is running, or set **`VITE_API_URL`** in **`apps/web/.env`** to a host that is not serving the API (then restart **`nx serve web`**). Expect a non-blocking health warning when **`/api/health`** fails, list load error with **Retry** on the todo screen, and create/toggle/delete errors with **Try again** or a second action after the API is back.
