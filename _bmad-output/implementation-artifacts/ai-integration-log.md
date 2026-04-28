@@ -15,3 +15,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | CS Story 2.1 | Create-story pack for `GET /api/todos` + Prisma list | api | Sprint `2-1` → **ready-for-dev**; Epic **2** → **in-progress**. | Run **`[DS]`** to implement. |
 | 2026-04-28 | Story 2.1 `2-1-implement-list-todos-endpoint` | `GET /api/todos`, repository + service + route, Zod safeParse | api | Sprint `2-1` → **review**; inject tests skip without `DATABASE_URL`. | **`[CR]`**; then story **2.2** create. |
 | 2026-04-28 | CR / Story 2.1 | Test hygiene `afterEach` deleteMany; defer dual Prisma pool in tests | api | Sprint `2-1` → **done**. | CS **2.2** when ready. |
+| 2026-04-28 | CS Story 2.2 | Create-story pack for `POST /api/todos` (201, Zod, tests) | api | Sprint `2-2` → **ready-for-dev**. | Run **`[DS]`** / `dev-story` on `2-2-implement-create-todo-endpoint.md`. |
