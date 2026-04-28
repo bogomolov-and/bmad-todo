@@ -138,6 +138,7 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
     expect(body.data.id).toBe(row.id);
     expect(body.data.description).toBe('toggle me');
     expect(body.data.completed).toBe(true);
+    expect(body.data.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     const fromDb = await prisma.todo.findUnique({ where: { id: row.id } });
     expect(fromDb?.completed).toBe(true);
   });

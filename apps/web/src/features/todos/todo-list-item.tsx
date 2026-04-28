@@ -7,8 +7,10 @@ import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
+import Typography from '@mui/material/Typography';
 
 import { ApiError } from '../../api/api-error';
+import { formatTodoCreatedAtForDisplay } from './format-todo-created-at';
 import type { DeleteTodoVars } from './use-delete-todo';
 import type { UpdateTodoCompletionVars } from './use-update-todo-completion';
 import type { Todo } from './types';
@@ -131,6 +133,15 @@ export function TodoListItem({
                 color={todo.completed ? 'success' : 'default'}
                 variant={todo.completed ? 'filled' : 'outlined'}
               />
+              <Typography
+                component="time"
+                dateTime={todo.createdAt}
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: 'block', mt: 0.75 }}
+              >
+                Created {formatTodoCreatedAtForDisplay(todo.createdAt)}
+              </Typography>
             </Box>
           }
           sx={{

@@ -58,6 +58,8 @@ Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `D
 
 **Persistence:** how data survives API restarts, Compose **down** vs **down -v**, and browser refresh vs server state — see [**Persistence and durability**](./apps/api/README.md#persistence-and-durability) in **`apps/api/README.md`**.
 
+**Todo metadata (`createdAt`):** the API includes **`createdAt`** (ISO 8601) on every todo. The SPA shows **Created** with a localized date/time under each row (`<time dateTime="…">`). The list follows the API order (**oldest first** — `createdAt` ascending). See [**`apps/web/README.md`**](./apps/web/README.md#todo-metadata-createdat).
+
 ## Prisma (Todo model)
 
 The API app keeps schema and migrations under **`apps/api/prisma/`**. Prisma CLI is invoked from the **repository root** with an explicit config path (Prisma ORM 7).

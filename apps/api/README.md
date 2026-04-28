@@ -105,6 +105,8 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 }
 ```
 
+The **`apps/web`** todo list renders **Created {localized}** from `createdAt` per row and keeps **oldest-first** order to match **`GET /api/todos`**.
+
 ### Example envelopes
 
 **List — 200**

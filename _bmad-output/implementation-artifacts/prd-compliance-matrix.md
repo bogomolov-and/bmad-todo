@@ -52,7 +52,7 @@ At this date, **no** PRD-scoped requirement in §3–§13 is classified **`missi
 
 | ID | PRD text (abridged) | Status | Evidence | Follow-up |
 |----|---------------------|--------|----------|-----------|
-| **FR-1** | List todos on load; each todo **id, description, completed, createdAt** | **partial** | **API** returns all fields — [`todos.ts`](../../apps/api/src/app/routes/api/todos.ts), [`todo.schemas.ts`](../../apps/api/src/schemas/todo.schemas.ts); **UI** renders description + completion (not raw **`id`**); **types** carry `createdAt` — [`types.ts`](../../apps/web/src/features/todos/types.ts) | Story **5-5** — surface **`createdAt`** in UI (visible or sort) + tests + README; optional later to show **id** if product requires it. |
+| **FR-1** | List todos on load; each todo **id, description, completed, createdAt** | **met** | **API** returns all fields — [`todos.ts`](../../apps/api/src/app/routes/api/todos.ts), [`todo.schemas.ts`](../../apps/api/src/schemas/todo.schemas.ts); **UI** — description + completion + **Created** line (`<time dateTime="…">`) — [`todo-list-item.tsx`](../../apps/web/src/features/todos/todo-list-item.tsx), [`format-todo-created-at.ts`](../../apps/web/src/features/todos/format-todo-created-at.ts); docs — [`apps/web/README.md`](../../apps/web/README.md#todo-metadata-createdat). Raw **`id`** not shown in list (acceptable for MVP). | Optional: show **id** if product requires it. |
 | **FR-2** | Create by short text; **appears immediately** after persistence | **met** | `POST` — `todos.ts`; `useCreateTodo` + invalidation — `apps/web/src/features/todos/`; specs — `todo-add-form.spec.tsx` | — |
 | **FR-3** | Toggle active/completed; **visually distinguishable** | **met** | `PATCH` — `todos.ts`; toggle UX — `todo-list-item.tsx` | — |
 | **FR-4** | Remove from list and **backend** | **met** | `DELETE` — `todos.ts`; `use-delete-todo.ts` + list update | — |
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-28 (Story **5-4**; CR pass: scope table, G-1/SM-1 alignment, UX-4 wording, NFR-1 evidence link).
+**Last updated:** 2026-04-28 (Stories **5-4**, **5-5**; **FR-1** → **met** after `createdAt` UI; CR: list-scoped **Created** assertion in tests.)

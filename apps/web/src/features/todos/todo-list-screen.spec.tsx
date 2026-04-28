@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -110,11 +110,16 @@ describe('TodoListScreen', () => {
       });
     }) as unknown as typeof fetch;
 
-    renderWithQuery(<TodoListScreen />);
+    const { container } = renderWithQuery(<TodoListScreen />);
 
-    expect(await screen.findByRole('list', { name: /todo list/i })).toBeTruthy();
+    const list = await screen.findByRole('list', { name: /todo list/i });
+    expect(list).toBeTruthy();
     expect(screen.getByText('Buy milk')).toBeTruthy();
     expect(screen.getByText('Active')).toBeTruthy();
+    expect(
+      container.querySelector('time[dateTime="2026-04-28T12:00:00.000Z"]'),
+    ).toBeTruthy();
+    expect(within(list).getByText(/Created/i)).toBeTruthy();
   });
 
   it('Retry refetches todos after list GET fails', async () => {
