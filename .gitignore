@@ -31,3 +31,7 @@ vitest.config.*.timestamp*
 **/playwright-report
 **/blob-report
 **/playwright/.cache
+
+.nx/polygraph
+.claude/worktrees
+.claude/settings.local.json

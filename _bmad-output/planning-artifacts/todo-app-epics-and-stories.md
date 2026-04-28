@@ -25,6 +25,9 @@ Implement the responsive frontend experience for viewing, creating, completing, 
 ### Epic 4 - Quality, Error Handling, and MVP Readiness
 Harden the app with error states, reliability checks, automated quality gates (tests, coverage, CI, optional E2E), deploy baseline per architecture, and release-readiness validation against PRD success criteria.
 
+### Epic 5 - Quality, DX, API Contract, and PRD Compliance Hardening
+Close tooling and contract gaps (**5.1–5.3**), then produce **PRD traceability, metadata UX, responsive/session/UAT evidence**, optional **Compose full-stack parity**, and a **stronger E2E baseline** (**5.4–5.10**). Implementation artifacts: `_bmad-output/implementation-artifacts/5-*.md` and `sprint-status.yaml`.
+
 ## Detailed Stories
 
 ## Epic 1 - Foundation and Project Setup
@@ -242,6 +245,97 @@ As a team, I want to verify PRD success metrics so we can confidently call MVP c
 **Dependencies**
 - Stories 4.1, 4.2, 4.4, 4.5, Story 3.5
 
+## Epic 5 - Quality, DX, API Contract, and PRD Compliance Hardening
+
+### Story 5.1 - Add ESLint Target for API
+As a team, I want ESLint on `apps/api` so CI and local lint cover the API.
+
+**Acceptance Criteria** — See `_bmad-output/implementation-artifacts/5-1-add-eslint-target-for-api.md`.
+
+**Dependencies** — Epics 1–4 baseline.
+
+### Story 5.2 - Add MSW Baseline for Web Hook Tests
+As a developer, I want MSW for TanStack Query hook tests so client tests match API shapes.
+
+**Acceptance Criteria** — See `5-2-add-msw-baseline-for-web-hook-tests.md`.
+
+**Dependencies** — Story 5.1 (recommended), stable web API client.
+
+### Story 5.3 - Expose OpenAPI Docs for Fastify API
+As an integrator, I want OpenAPI + Swagger UI (gated) so the HTTP contract is discoverable.
+
+**Acceptance Criteria** — See `5-3-expose-openapi-docs-for-fastify-api.md`.
+
+**Dependencies** — Epic 2 CRUD stable.
+
+### Story 5.4 - PRD Compliance Matrix + Evidence
+As a release owner, I want one matrix mapping every PRD requirement to evidence and gap follow-ups.
+
+**Acceptance Criteria**
+- Create `_bmad-output/implementation-artifacts/prd-compliance-matrix.md`.
+- Every PRD requirement tagged `met` / `partial` / `missing`.
+- `met` / `partial` rows include concrete file references; `partial` / `missing` include proposed follow-up.
+- Document ends with a final release-readiness **blocker list**.
+
+**Dependencies** — Story 4.3 (readiness context); normative PRD.
+
+### Story 5.5 - PRD Metadata (`createdAt`) UX Completion
+As a user, I want creation time reflected in API and UI (display or sort) per PRD metadata wording.
+
+**Acceptance Criteria**
+- `createdAt` consistently present in todo API responses.
+- UI visibly renders `createdAt` **or** uses it in sorting (e.g. newest-first); choice documented.
+- Tests cover the behavior; README notes metadata behavior.
+
+**Dependencies** — Stories 2.x, 3.x list flows.
+
+### Story 5.6 - PRD Mobile / Responsive Evidence
+As a stakeholder, I want a written report proving desktop and mobile viewports for core flows.
+
+**Acceptance Criteria**
+- Add `_bmad-output/implementation-artifacts/mobile-responsiveness-report.md`.
+- Validate at minimum **375px**, **768px**, and desktop; record list/add/toggle/delete/error outcomes.
+- Final pass/fail plus defects and remediation plan.
+
+**Dependencies** — Story 3.x UI complete.
+
+### Story 5.7 - PRD Refresh / Session Stability Evidence
+As an operator, I want expected vs actual outcomes for refresh, API restart, and Compose down vs down -v.
+
+**Acceptance Criteria**
+- Add `_bmad-output/implementation-artifacts/session-durability-report.md` with scenarios and expected vs actual.
+- README links to the report.
+
+**Dependencies** — Story 2.5 persistence narrative.
+
+### Story 5.8 - PRD UAT Script (No-Onboarding Success)
+As QA/PM, I want a scripted UAT for core flows including error recovery.
+
+**Acceptance Criteria**
+- Add `_bmad-output/implementation-artifacts/uat-core-flows.md`.
+- Scenario: open app → list → create → complete → delete → error recovery; each step has expected outcome.
+- Final verdict on complete, usable product feel for MVP.
+
+**Dependencies** — Stories 3.x, 4.1 error UX.
+
+### Story 5.9 - Docker Compose Full App Parity (Optional)
+As a developer, I want Compose profiles for Postgres + api + web, healthchecks, and a multi-stage web Dockerfile.
+
+**Acceptance Criteria**
+- `docker-compose.yml` uses **profiles** for full stack; healthchecks on services.
+- `apps/web/Dockerfile` multi-stage; README documents `docker compose up` full startup.
+
+**Dependencies** — Stories 1.1, 4.5 patterns; optional if team prioritizes Nx-only dev.
+
+### Story 5.10 - E2E Baseline to 5+ Tests
+As a team, I want at least five Playwright journeys: create, complete, delete, empty state, error handling; all pass in CI.
+
+**Acceptance Criteria**
+- `apps/web-e2e` has ≥5 tests covering the listed journeys.
+- CI green.
+
+**Dependencies** — Story 4.4 E2E baseline.
+
 ## Suggested Delivery Order
 1. Story 1.1
 2. Story 1.2
@@ -261,6 +355,11 @@ As a team, I want to verify PRD success metrics so we can confidently call MVP c
 16. Story 4.2
 17. Story 4.5
 18. Story 4.3
+19. Story 5.1 → 5.3 (tooling / contract; order flexible)
+20. Story 5.4 (compliance matrix — informs 5.5–5.8 evidence rows)
+21. Stories 5.5–5.8 (metadata, mobile report, session report, UAT — parallel where possible)
+22. Story 5.10 (E2E expansion; may parallel 5.6–5.8)
+23. Story 5.9 (Compose parity — optional / last if bandwidth)
 
 ## Traceability Snapshot (PRD to Stories)
 - FR-1 List Todos -> Stories 2.1, 3.1
@@ -275,6 +374,9 @@ As a team, I want to verify PRD success metrics so we can confidently call MVP c
 - NFR Accessibility (architecture) -> Story 3.5, Story 4.4 (E2E + axe), Story 4.3 (readiness)
 - Architecture test strategy (Vitest, coverage, Playwright) -> Stories 1.1, 4.4, 4.3
 - Architecture deploy/infra (Docker, GHA, Terraform, GCP) -> Stories 1.1, 4.4, 4.5, 4.3
+- PRD compliance / evidence / metadata / responsive / session / UAT -> Stories 5.4, 5.5, 5.6, 5.7, 5.8
+- PRD-adjacent full-stack Compose parity -> Story 5.9 (optional)
+- E2E depth (≥5 journeys) -> Story 5.10
 
 ## Architecture alignment summary
 Epic boundaries match **`architecture.md`** feature-to-structure mapping (Foundation → `apps/*` + tooling; API → `apps/api` + Prisma; UX → `apps/web` + TanStack Query + MUI; Quality → CI, tests, coverage, E2E, deploy, release). Stories **3.5**, **4.4**, and **4.5** close gaps that existed when stories only reflected the PRD. If MVP intentionally **excludes** cloud deploy, treat **4.5** as deferred in **4.3** with an explicit ADR-style note in-repo—otherwise implement per architecture.

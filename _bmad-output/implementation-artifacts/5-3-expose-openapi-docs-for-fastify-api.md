@@ -1,6 +1,6 @@
 # Story 5.3: Expose OpenAPI docs for the Fastify API
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -121,9 +121,10 @@ _(none)_
 
 ## Story completion status
 
-**review** — Implementation complete; run code review / merge when satisfied.
+**done** — Accepted after review; merged to **`main`** (commit **`a030b6d`**).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **5.3** OpenAPI for Fastify API; sprint **`5-3-expose-openapi-docs-for-fastify-api` → `ready-for-dev`**.
 - **2026-04-28:** Dev-story (**DS**) — OpenAPI wired, tests, READMEs, alignment summary, sprint → **`review`**.
+- **2026-04-28:** Story and sprint marked **`done`**; **Epic 5** complete in **`sprint-status.yaml`**.

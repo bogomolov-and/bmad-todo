@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (DS: 5-3 OpenAPI → review)
+# last_updated: 2026-04-28 (Epic 5 extended: PRD compliance hardening 5-4–5-10)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -64,5 +64,12 @@ development_status:
   epic-5: in-progress
   5-1-add-eslint-target-for-api: done
   5-2-add-msw-baseline-for-web-hook-tests: done
-  5-3-expose-openapi-docs-for-fastify-api: review
+  5-3-expose-openapi-docs-for-fastify-api: done
+  5-4-prd-compliance-matrix-and-evidence: ready-for-dev
+  5-5-prd-metadata-createdat-ux-completion: ready-for-dev
+  5-6-prd-mobile-responsive-evidence: ready-for-dev
+  5-7-prd-refresh-session-stability-evidence: ready-for-dev
+  5-8-prd-uat-script-core-flows: ready-for-dev
+  5-9-docker-compose-full-app-parity: ready-for-dev
+  5-10-e2e-baseline-five-plus-tests: ready-for-dev
   epic-5-retrospective: optional
