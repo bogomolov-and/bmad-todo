@@ -60,6 +60,39 @@ Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `D
 
 **Todo metadata (`createdAt`):** the API includes **`createdAt`** (ISO 8601) on every todo. The SPA shows **Created** with a localized date/time under each row (`<time dateTime="…">`). The list follows the API order (**oldest first** — `createdAt` ascending). See [**`apps/web/README.md`**](./apps/web/README.md#todo-metadata-createdat).
 
+### Full stack in Docker (Compose profile `full`)
+
+By default, **`docker compose up -d`** starts **Postgres only** (unchanged). To run **API + static web (nginx)** in containers as well, enable the **`full`** profile:
+
+```bash
+# 1) Database migrations (from repo root; DB must be reachable on localhost:5432)
+docker compose up -d
+export DATABASE_URL=postgresql://todo:todo@localhost:5432/todo
+npx prisma migrate deploy --config=apps/api/prisma.config.ts
+
+# 2) Production API bundle (required before building the API image — same as deploy.yml)
+npx nx build api --configuration=production
+
+# 3) Build and start API + web + Postgres
+docker compose --profile full up -d --build
+```
+
+Equivalent without the **`--profile`** flag: set **`COMPOSE_PROFILES=full`** for that shell session.
+
+| Service | Host URL | Notes |
+|---------|----------|--------|
+| **Web** (nginx + SPA) | **`http://localhost:4280`** | Serves the built **`web`** app; **`/api/*`** is **reverse-proxied** to the **`api`** container (browser uses **same-origin** `/api/...`; no **`VITE_API_URL`** needed for this layout). |
+| **API** (direct) | **`http://localhost:3000`** | Fastify; **`GET /api/health`**. Stop **`nx serve api`** first if port **3000** is already in use. |
+| **Postgres** | **`localhost:5432`** | Same as default Compose. |
+
+**Healthchecks:** **`postgres`**, **`api`**, and **`web`** declare Compose **`healthchecks`**; **`api`** waits for **`postgres`**, **`web`** waits for **`api`**.
+
+**Images:** **`apps/api/Dockerfile`** (unchanged contract) and **`apps/web/Dockerfile`** (multi-stage **Node build** → **nginx:alpine**). The web image runs **`npm install`** (not **`npm ci`**) inside Linux so optional native deps match the container OS; lockfile drift is still avoided at the workspace root via normal **`npm ci`** in CI.
+
+**Tear down:** `docker compose --profile full down` stops and removes **all** project containers (including Postgres). To stop only **`web`** and **`api`** while keeping Postgres (and its volume), use **`docker compose --profile full stop web api`** (the **`full`** profile is required so Compose selects those services).
+
+**Platform note:** If Docker warns that the **Postgres** image platform does not match your host (e.g. **linux/amd64** vs **arm64**), pull or pin an image digest for your architecture, or set an explicit Compose **`platform:`** on **`postgres`** per your team policy — not required for the default **Postgres-only** flow on matching pulls.
+
 ## Prisma (Todo model)
 
 The API app keeps schema and migrations under **`apps/api/prisma/`**. Prisma CLI is invoked from the **repository root** with an explicit config path (Prisma ORM 7).

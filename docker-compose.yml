@@ -1,3 +1,7 @@
+# Default: Postgres only (`docker compose up -d`) — backward compatible with existing workflows.
+# Full stack: `docker compose --profile full up -d --build` (API + nginx web + Postgres).
+# See README "Database (Docker Compose)" → full stack subsection.
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -11,6 +15,60 @@ services:
       POSTGRES_DB: todo
     volumes:
       - nf-todo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U todo -d todo']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: nf-todo-api
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3000'
+      DATABASE_URL: postgresql://todo:todo@postgres:5432/todo
+      CORS_ORIGINS: 'http://localhost:4200,http://localhost:4280'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(\"http://127.0.0.1:3000/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: nf-todo-web
+    restart: unless-stopped
+    ports:
+      - '4280:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
 
 volumes:
   nf-todo-pgdata:

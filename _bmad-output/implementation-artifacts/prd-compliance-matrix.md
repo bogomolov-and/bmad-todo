@@ -110,7 +110,7 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 **Non-blocking follow-ups (quality / evidence):**
 
-- Complete Stories **5-9**, **5-10** (and refresh evidence when UX changes) for Compose parity and broader E2E counts.
+- Complete Story **5-10** (and refresh evidence when UX changes) for broader E2E counts. Compose **full** profile + web image — Story **5-9**; see [README — Full stack in Docker](../../README.md#full-stack-in-docker-compose-profile-full) and [`docker-compose.yml`](../../docker-compose.yml).
 - Optional architecture item: **nightly** CI — [`architecture-alignment-summary.md`](./architecture-alignment-summary.md) §2 (not PRD-required).
 
 ---
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-28 (CR **5-8**: matrix scope line + **G-1** evidence column; UAT doc clarifications.)
+**Last updated:** 2026-04-29 (CR **5-9**: README tear-down / platform note; §8 follow-up for **5-9** closed.)

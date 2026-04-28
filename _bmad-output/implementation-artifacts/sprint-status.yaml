@@ -1,5 +1,5 @@
-# generated: 2026-04-28
-# last_updated: 2026-04-28 (5-8 UAT CR + done)
+# generated: 2026-04-29
+# last_updated: 2026-04-29 (5-9 Compose CR + done)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -23,8 +23,8 @@
 #   - optional: Can be completed but not required
 #   - done: Retrospective has been completed
 
-generated: '2026-04-28'
-last_updated: '2026-04-28'
+generated: '2026-04-29'
+last_updated: '2026-04-29'
 project: nf-todo
 project_key: NOKEY
 tracking_system: file-system
@@ -70,6 +70,6 @@ development_status:
   5-6-prd-mobile-responsive-evidence: done
   5-7-prd-refresh-session-stability-evidence: done
   5-8-prd-uat-script-core-flows: done
-  5-9-docker-compose-full-app-parity: ready-for-dev
+  5-9-docker-compose-full-app-parity: done
   5-10-e2e-baseline-five-plus-tests: ready-for-dev
   epic-5-retrospective: optional
