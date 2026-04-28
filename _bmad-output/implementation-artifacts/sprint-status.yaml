@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CS: story 2.1 pack created)
+# last_updated: 2026-04-28 (DS: story 2.1 implementation)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -38,7 +38,7 @@ development_status:
   epic-1-retrospective: optional
 
   epic-2: in-progress
-  2-1-implement-list-todos-endpoint: ready-for-dev
+  2-1-implement-list-todos-endpoint: review
   2-2-implement-create-todo-endpoint: backlog
   2-3-implement-update-completion-endpoint: backlog
   2-4-implement-delete-todo-endpoint: backlog

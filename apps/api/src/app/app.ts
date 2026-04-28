@@ -4,6 +4,7 @@ import errorHandlerPlugin from './plugins/error-handler';
 import requestLogPlugin from './plugins/request-log';
 import sensiblePlugin from './plugins/sensible';
 import apiHealthRoutes from './routes/api/health';
+import apiTodosRoutes from './routes/api/todos';
 import rootRoutes from './routes/root';
 
 /* eslint-disable-next-line */
@@ -18,4 +19,5 @@ export async function app(fastify: FastifyInstance, opts: AppOptions) {
 
   await fastify.register(rootRoutes, { ...opts });
   await fastify.register(apiHealthRoutes, { prefix: '/api', ...opts });
+  await fastify.register(apiTodosRoutes, { prefix: '/api', ...opts });
 }

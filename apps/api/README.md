@@ -14,7 +14,7 @@ Normative product and technical context: [PRD](../../_bmad-output/planning-artif
   npx prisma generate --config=apps/api/prisma.config.ts
   ```
 
-- **Vitest:** `src/lib/prisma.todo.spec.ts` runs only when `DATABASE_URL` is set (e.g. local Compose). In environments without Postgres, that suite is skipped; Zod tests still run.
+- **Vitest:** `src/lib/prisma.todo.spec.ts` and `src/app/routes/api/todos.spec.ts` run only when **`DATABASE_URL`** is set (e.g. local Compose). Without Postgres, those suites are skipped; other tests still run.
 
 ## CORS
 
@@ -60,7 +60,7 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 
 | Operation | Method & path | Request body | Success `data` | Typical errors |
 |-----------|---------------|--------------|------------------|----------------|
-| List | `GET /api/todos` | — | `Todo[]` | `500` `{ error: { code, message } }` |
+| List | `GET /api/todos` ✓ | — | `Todo[]` (ordered **`createdAt` asc**, **`id` asc**) | `500` `{ error: { code, message } }` |
 | Create | `POST /api/todos` | `{ "description": string }` | `Todo` | `400` validation; `500` server |
 | Update | `PATCH /api/todos/:id` | `{ "description"?: string, "completed"?: boolean }` (≥1 field) | `Todo` | `400` validation; `404` not found; `500` server |
 | Delete | `DELETE /api/todos/:id` | — | `null` or deleted id (TBD in routes) | `404`; `500` |
@@ -145,7 +145,7 @@ No body (or `{ "data": null }` if the implementation standardizes on JSON — de
 }
 ```
 
-**Story 1.3** adds health, CORS, structured logging hooks, and the global error envelope. **`/api/todos`** route handlers are **Epic 2**. Routes are registered from `src/app/app.ts` (explicit `register` for predictable plugin order and reliable **Vitest** runs).
+**Story 1.3** adds health, CORS, structured logging hooks, and the global error envelope. **Story 2.1** implements **`GET /api/todos`** (list). **`POST` / `PATCH` / `DELETE`** are stories **2.2–2.4**. Routes are registered from `src/app/app.ts` (explicit `register` for predictable plugin order and reliable **Vitest** runs).
 
 ## Web client (reference)
 

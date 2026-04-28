@@ -1,6 +1,6 @@
 # Story 2.1: Implement List Todos Endpoint
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -18,18 +18,18 @@ so that **I can see my tasks immediately**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Repository** (AC: 2–3)
-  - [ ] Add **`apps/api/src/repositories/`** (or equivalent under `src/`) with a **todo** read function: **`findAllForList()`** (name may vary) using **`prisma.todo.findMany`** with **`orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]`**.
-  - [ ] Use **`createPrismaClient()`** / **`getPrisma()`** from [Source: `apps/api/src/lib/prisma.ts`] — do not instantiate raw **`PrismaClient`** without the pg adapter (Prisma 7).
-- [ ] **AC2 — Service** (AC: 1–3)
-  - [ ] Add **`apps/api/src/services/`** (or equivalent) — thin **`listTodos()`** (or similar) calling the repository and returning domain-shaped objects suitable for JSON (map **`Date`** → ISO string in the route or a small mapper — keep one clear place).
-- [ ] **AC3 — Route** (AC: 1, 4)
-  - [ ] Register **`GET /api/todos`** in **`apps/api/src/app/routes/api/todos.ts`** (or split file per team taste) and **`await fastify.register(..., { prefix: '/api' })`** from [Source: `apps/api/src/app/app.ts`] — follow the same explicit registration pattern as **`health.ts`** (`get('/todos', …)` when the plugin is mounted with **`prefix: '/api'`**).
-  - [ ] Optionally validate outbound payload with **`todoListResponseSchema`** / **`todoResponseSchema`** (parse or safeParse in dev only — pick one approach and document in completion notes if you skip strict parse).
-- [ ] **AC4 — Docs** (AC: 1)
-  - [ ] Update **`apps/api/README.md`** contract table: mark **List** as implemented (or add a “Implemented” column / footnote) and ensure example JSON matches actual **`createdAt`** serialization (ISO string).
-- [ ] **AC5 — Tests** (AC: 5)
-  - [ ] Add **`fastify.inject`** tests (new or extend **`app.spec.ts`**) for empty + seeded list; guard DB tests when **`DATABASE_URL`** absent.
+- [x] **AC1 — Repository** (AC: 2–3)
+  - [x] Add **`apps/api/src/repositories/`** (or equivalent under `src/`) with a **todo** read function: **`findAllForList()`** (name may vary) using **`prisma.todo.findMany`** with **`orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]`**.
+  - [x] Use **`createPrismaClient()`** / **`getPrisma()`** from [Source: `apps/api/src/lib/prisma.ts`] — do not instantiate raw **`PrismaClient`** without the pg adapter (Prisma 7).
+- [x] **AC2 — Service** (AC: 1–3)
+  - [x] Add **`apps/api/src/services/`** (or equivalent) — thin **`listTodos()`** (or similar) calling the repository and returning domain-shaped objects suitable for JSON (map **`Date`** → ISO string in the route or a small mapper — keep one clear place).
+- [x] **AC3 — Route** (AC: 1, 4)
+  - [x] Register **`GET /api/todos`** in **`apps/api/src/app/routes/api/todos.ts`** (or split file per team taste) and **`await fastify.register(..., { prefix: '/api' })`** from [Source: `apps/api/src/app/app.ts`] — follow the same explicit registration pattern as **`health.ts`** (`get('/todos', …)` when the plugin is mounted with **`prefix: '/api'`**).
+  - [x] Optionally validate outbound payload with **`todoListResponseSchema`** / **`todoResponseSchema`** (parse or safeParse in dev only — pick one approach and document in completion notes if you skip strict parse).
+- [x] **AC4 — Docs** (AC: 1)
+  - [x] Update **`apps/api/README.md`** contract table: mark **List** as implemented (or add a “Implemented” column / footnote) and ensure example JSON matches actual **`createdAt`** serialization (ISO string).
+- [x] **AC5 — Tests** (AC: 5)
+  - [x] Add **`fastify.inject`** tests (new or extend **`app.spec.ts`**) for empty + seeded list; guard DB tests when **`DATABASE_URL`** absent.
 
 ## Dev Notes
 
@@ -85,15 +85,22 @@ so that **I can see my tasks immediately**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- Outbound list validated with **`todoListResponseSchema.safeParse`**; schema mismatch → **500** + log event **`todo.list.schema_mismatch`**.
+- **`todos.spec.ts`:** Prisma client created in **`beforeAll`** so skipped suites do not throw without **`DATABASE_URL`**.
+
 ### File List
 
-_(filled by dev agent on completion)_
+- `apps/api/src/repositories/todos.repository.ts`
+- `apps/api/src/services/todos.service.ts`
+- `apps/api/src/app/routes/api/todos.ts`, `todos.spec.ts`
+- `apps/api/src/app/app.ts`
+- `apps/api/README.md`
 
 ---
 
