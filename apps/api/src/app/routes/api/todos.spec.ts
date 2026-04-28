@@ -6,7 +6,7 @@ import { createPrismaClient } from '../../../lib/prisma';
 
 const run = process.env['DATABASE_URL'] ? describe : describe.skip;
 
-run('GET /api/todos (requires DATABASE_URL)', () => {
+run('Todo REST /api/todos (requires DATABASE_URL)', () => {
   let prisma: PrismaClient;
   let fastify: Awaited<ReturnType<typeof buildTestApp>>;
 
@@ -68,5 +68,45 @@ run('GET /api/todos (requires DATABASE_URL)', () => {
     expect(body.data[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(body.data[1].id).toBe(newer.id);
     expect(body.data[1].description).toBe('newer');
+  });
+
+  it('POST creates todo with 201 and expected shape', async () => {
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/todos',
+      payload: { description: 'New task' },
+    });
+    expect(res.statusCode).toBe(201);
+    const body = JSON.parse(res.payload) as {
+      data: { id: string; description: string; completed: boolean; createdAt: string };
+    };
+    expect(body.data.description).toBe('New task');
+    expect(body.data.completed).toBe(false);
+    expect(body.data.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    expect(body.data.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it('POST rejects empty description with 400 BAD_REQUEST', async () => {
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/todos',
+      payload: { description: '' },
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('POST rejects missing description with 400 BAD_REQUEST', async () => {
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/todos',
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
   });
 });

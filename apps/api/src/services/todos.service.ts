@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { findAllTodosForList } from '../repositories/todos.repository';
+import { createTodo as persistTodo, findAllTodosForList } from '../repositories/todos.repository';
 
 export type TodoListItemJson = {
   id: string;
@@ -8,7 +8,7 @@ export type TodoListItemJson = {
   createdAt: string;
 };
 
-function toListJson(todo: {
+function todoToJson(todo: {
   id: string;
   description: string;
   completed: boolean;
@@ -24,5 +24,10 @@ function toListJson(todo: {
 
 export async function listTodos(prisma: PrismaClient): Promise<TodoListItemJson[]> {
   const rows = await findAllTodosForList(prisma);
-  return rows.map(toListJson);
+  return rows.map(todoToJson);
+}
+
+export async function createTodo(prisma: PrismaClient, description: string): Promise<TodoListItemJson> {
+  const row = await persistTodo(prisma, description);
+  return todoToJson(row);
 }

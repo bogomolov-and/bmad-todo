@@ -61,7 +61,7 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 | Operation | Method & path | Request body | Success `data` | Typical errors |
 |-----------|---------------|--------------|------------------|----------------|
 | List | `GET /api/todos` ✓ | — | `Todo[]` (ordered **`createdAt` asc**, **`id` asc**) | `500` `{ error: { code, message } }` |
-| Create | `POST /api/todos` | `{ "description": string }` | `Todo` | `400` validation; `500` server |
+| Create | `POST /api/todos` ✓ | `{ "description": string }` | `Todo` | `400` validation; `500` server |
 | Update | `PATCH /api/todos/:id` | `{ "description"?: string, "completed"?: boolean }` (≥1 field) | `Todo` | `400` validation; `404` not found; `500` server |
 | Delete | `DELETE /api/todos/:id` | — | `null` or deleted id (TBD in routes) | `404`; `500` |
 

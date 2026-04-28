@@ -6,3 +6,9 @@ export async function findAllTodosForList(prisma: PrismaClient): Promise<Todo[]>
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   });
 }
+
+export async function createTodo(prisma: PrismaClient, description: string): Promise<Todo> {
+  return prisma.todo.create({
+    data: { description },
+  });
+}

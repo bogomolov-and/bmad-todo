@@ -1,6 +1,6 @@
 # Story 2.2: Implement Create Todo Endpoint
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -21,19 +21,19 @@ so that **I can capture tasks quickly**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Repository** (AC: 3)
-  - [ ] Add **`createTodo`** (name may vary) in [Source: `apps/api/src/repositories/todos.repository.ts`] — **`prisma.todo.create({ data: { description } })`** only; rely on schema defaults for **`completed`** and **`createdAt`**.
-- [ ] **AC2 — Service** (AC: 1, 3)
-  - [ ] Add **`createTodo`** (or **`createTodoForApi`**) in [Source: `apps/api/src/services/todos.service.ts`] — call repository, return the same JSON-oriented shape as list items (**reuse `toListJson` pattern** or a shared mapper so **`createdAt`** is consistently ISO in one place).
-- [ ] **AC3 — Route** (AC: 1–4)
-  - [ ] In [Source: `apps/api/src/app/routes/api/todos.ts`], register **`fastify.post('/todos', …)`** (path is **`/api/todos`** with existing **`prefix: '/api'`**).
-  - [ ] Parse body with **`todoCreateBodySchema.safeParse`**. On failure → **`throw fastify.httpErrors.badRequest(...)`** with a clear **`message`** from Zod.
-  - [ ] On success: **`todoResponseSchema.safeParse`** on the DTO; on mismatch → log (e.g. **`event: 'todo.create.schema_mismatch'`**) and **500**, mirroring list behavior.
-  - [ ] Return **201** — use **`reply.code(201).send({ data: … })`** or equivalent so status is not default 200.
-- [ ] **AC4 — Docs** (AC: 1)
-  - [ ] Update [Source: `apps/api/README.md`] contract table: mark **Create** as implemented (✓) when behavior matches the doc.
-- [ ] **AC5 — Tests** (AC: 6)
-  - [ ] Extend **`todos.spec.ts`** (or add a focused spec) with POST cases; keep list tests and shared **`beforeAll`** / **`afterEach`** hygiene consistent.
+- [x] **AC1 — Repository** (AC: 3)
+  - [x] Add **`createTodo`** (name may vary) in [Source: `apps/api/src/repositories/todos.repository.ts`] — **`prisma.todo.create({ data: { description } })`** only; rely on schema defaults for **`completed`** and **`createdAt`**.
+- [x] **AC2 — Service** (AC: 1, 3)
+  - [x] Add **`createTodo`** (or **`createTodoForApi`**) in [Source: `apps/api/src/services/todos.service.ts`] — call repository, return the same JSON-oriented shape as list items (**reuse `toListJson` pattern** or a shared mapper so **`createdAt`** is consistently ISO in one place).
+- [x] **AC3 — Route** (AC: 1–4)
+  - [x] In [Source: `apps/api/src/app/routes/api/todos.ts`], register **`fastify.post('/todos', …)`** (path is **`/api/todos`** with existing **`prefix: '/api'`**).
+  - [x] Parse body with **`todoCreateBodySchema.safeParse`**. On failure → **`throw fastify.httpErrors.badRequest(...)`** with a clear **`message`** from Zod.
+  - [x] On success: **`todoResponseSchema.safeParse`** on the DTO; on mismatch → log (e.g. **`event: 'todo.create.schema_mismatch'`**) and **500**, mirroring list behavior.
+  - [x] Return **201** — use **`reply.code(201).send({ data: … })`** or equivalent so status is not default 200.
+- [x] **AC4 — Docs** (AC: 1)
+  - [x] Update [Source: `apps/api/README.md`] contract table: mark **Create** as implemented (✓) when behavior matches the doc.
+- [x] **AC5 — Tests** (AC: 6)
+  - [x] Extend **`todos.spec.ts`** (or add a focused spec) with POST cases; keep list tests and shared **`beforeAll`** / **`afterEach`** hygiene consistent.
 
 ## Dev Notes
 
@@ -91,13 +91,28 @@ so that **I can capture tasks quickly**.
 
 ### Agent Model Used
 
-_(filled at implementation)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **`POST /api/todos`:** **`todoCreateBodySchema.safeParse`** → **`badRequest`** with first Zod issue message; **`createTodo`** service → repository **`prisma.todo.create({ data: { description } })`**; outbound **`todoResponseSchema.safeParse`**; mismatch → **`todo.create.schema_mismatch`** log + **500**.
+- **201:** **`reply.code(201).send({ data })`**; **`request.log.info`** with **`event: 'todo.created'`**, **`todoId`**.
+- **Mapper:** Renamed private **`toListJson`** → **`todoToJson`**; shared by **`listTodos`** and **`createTodo`**.
+- **Tests:** Three POST cases (201 shape, empty `description`, missing `description`); suite renamed to **`Todo REST /api/todos`**. **`nx run api:test`** with **`DATABASE_URL`** (skip cache): **14** passed; **`nx run api:build`** green.
+
 ### File List
+
+- `apps/api/src/repositories/todos.repository.ts`
+- `apps/api/src/services/todos.service.ts`
+- `apps/api/src/app/routes/api/todos.ts`
+- `apps/api/src/app/routes/api/todos.spec.ts`
+- `apps/api/README.md`
+
+## Change Log
+
+- **2026-04-28:** Implemented Story 2.2 — create todo repository, service, POST route, inject tests, README ✓ on Create.
 
 ---
 
