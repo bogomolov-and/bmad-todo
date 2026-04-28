@@ -12,3 +12,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | CS Story 1.3 | Create-story pack for health, errors, CORS, logging, TanStack Query | api, web | Sprint `1-3` → **ready-for-dev**; Epic 2 CRUD still out of scope. | Run **`[DS]`** / `dev-story` to implement. |
 | 2026-04-28 | Story 1.3 `1-3-basic-app-health-and-error-conventions` | Health, error envelope, CORS, logging, Query + `src/api` | api, web | Sprint `1-3` → **review**; explicit `app.ts` route `register` (Vitest vs autoload dynamic import). | **`[CR]`**; Epic 2 adds todos routes. |
 | 2026-04-28 | CR / Story 1.3 | Adversarial review; `apiGetJson` success-body guard + `http.spec.ts` | web | Sprint `1-3` → **done**; defer per-route 4xx message hardening to Epic 2. | — |
+| 2026-04-28 | CS Story 2.1 | Create-story pack for `GET /api/todos` + Prisma list | api | Sprint `2-1` → **ready-for-dev**; Epic **2** → **in-progress**. | Run **`[DS]`** to implement. |
