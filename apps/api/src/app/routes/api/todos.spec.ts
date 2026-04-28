@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../../app';
 import { createPrismaClient } from '../../../lib/prisma';
+import { TODO_DESCRIPTION_MAX_LENGTH } from '../../../schemas/todo.schemas';
 
 const run = process.env['DATABASE_URL'] ? describe : describe.skip;
 
@@ -104,6 +105,17 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
       method: 'POST',
       url: '/api/todos',
       payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('POST rejects description over max length with 400 BAD_REQUEST', async () => {
+    const res = await fastify.inject({
+      method: 'POST',
+      url: '/api/todos',
+      payload: { description: 'x'.repeat(TODO_DESCRIPTION_MAX_LENGTH + 1) },
     });
     expect(res.statusCode).toBe(400);
     const body = JSON.parse(res.payload) as { error: { code: string } };

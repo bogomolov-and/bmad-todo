@@ -1,6 +1,6 @@
 # Story 2.2: Implement Create Todo Endpoint
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -100,7 +100,7 @@ Composer (Cursor agent)
 - **`POST /api/todos`:** **`todoCreateBodySchema.safeParse`** → **`badRequest`** with first Zod issue message; **`createTodo`** service → repository **`prisma.todo.create({ data: { description } })`**; outbound **`todoResponseSchema.safeParse`**; mismatch → **`todo.create.schema_mismatch`** log + **500**.
 - **201:** **`reply.code(201).send({ data })`**; **`request.log.info`** with **`event: 'todo.created'`**, **`todoId`**.
 - **Mapper:** Renamed private **`toListJson`** → **`todoToJson`**; shared by **`listTodos`** and **`createTodo`**.
-- **Tests:** Three POST cases (201 shape, empty `description`, missing `description`); suite renamed to **`Todo REST /api/todos`**. **`nx run api:test`** with **`DATABASE_URL`** (skip cache): **14** passed; **`nx run api:build`** green.
+- **Tests:** POST cases (201 shape, empty / missing / over-max **`description`**); suite renamed to **`Todo REST /api/todos`**. **`nx run api:test`** with **`DATABASE_URL`** (skip cache): **15** passed after CR max-length test; **`nx run api:build`** green.
 
 ### File List
 
@@ -109,6 +109,16 @@ Composer (Cursor agent)
 - `apps/api/src/app/routes/api/todos.ts`
 - `apps/api/src/app/routes/api/todos.spec.ts`
 - `apps/api/README.md`
+
+### Review Findings
+
+Code review (`CR`, 2026-04-28).
+
+- [x] [Review][Patch] **AC2** requires **400** for description **over max length** (500) — suite only covered empty and missing; added **`POST`** inject case using **`TODO_DESCRIPTION_MAX_LENGTH + 1`** in **`todos.spec.ts`**.
+
+- [x] [Review][Dismiss] **`firstZodIssueMessage`** exposes only the first Zod issue; acceptable for MVP. **`todoCreateBodySchema`** strips unknown keys (no **`.strict()`**) — intentional; extra fields do not override **`completed`**.
+
+**Defer:** Invalid JSON body / non-object **`request.body`** handling is whatever Fastify + Zod produce; no change. **`error.details`** for Zod-only 400s still empty per global error handler — story already noted.
 
 ## Change Log
 

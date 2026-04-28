@@ -17,3 +17,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | CR / Story 2.1 | Test hygiene `afterEach` deleteMany; defer dual Prisma pool in tests | api | Sprint `2-1` → **done**. | CS **2.2** when ready. |
 | 2026-04-28 | CS Story 2.2 | Create-story pack for `POST /api/todos` (201, Zod, tests) | api | Sprint `2-2` → **ready-for-dev**. | Run **`[DS]`** / `dev-story` on `2-2-implement-create-todo-endpoint.md`. |
 | 2026-04-28 | Story 2.2 `2-2-implement-create-todo-endpoint` | `POST /api/todos` 201, repo/service/route, Zod + tests | api | Sprint `2-2` → **review**; `todo.created` log on success. | **`[CR]`**; then CS **2.3** or DS **2.3**. |
+| 2026-04-28 | CR / Story 2.2 | Max-length **400** inject test; dismiss first-issue / strip-unknown | api | Sprint `2-2` → **done**. | CS / DS **2.3** when ready. |
