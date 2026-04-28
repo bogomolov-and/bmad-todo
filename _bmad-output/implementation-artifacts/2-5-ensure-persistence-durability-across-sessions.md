@@ -1,6 +1,6 @@
 # Story 2.5: Ensure Persistence Durability Across Sessions
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -21,12 +21,12 @@ so that **I trust the app**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — API README** (AC: 1, 2, 3, 4)
-  - [ ] Add **Persistence & durability** (or agreed heading) to [Source: `apps/api/README.md`] with Postgres, **`DATABASE_URL`**, migrations, restart / volume semantics, browser refresh note, consistency paragraph.
-- [ ] **AC2 — Root README** (AC: 6)
-  - [ ] Update [Source: `README.md`] with a short cross-link to the API persistence section (anchor if stable, or path to file).
-- [ ] **AC3 — Verification** (AC: 5)
-  - [ ] Run **`npx nx test api`** and **`npx nx test web`** (no **`DATABASE_URL`** is fine for full green if DB suites skip); fix any accidental breakages.
+- [x] **AC1 — API README** (AC: 1, 2, 3, 4)
+  - [x] Add **Persistence and durability** to [Source: `apps/api/README.md`] with Postgres, **`DATABASE_URL`**, migrations, restart / volume semantics, browser refresh note, consistency paragraph; footnote in REST section pointing to anchor.
+- [x] **AC2 — Root README** (AC: 6)
+  - [x] Update [Source: `README.md`] with cross-link to **`apps/api/README.md#persistence-and-durability`** under **Database**.
+- [x] **AC3 — Verification** (AC: 5)
+  - [x] Run **`npx nx test api`** and **`npx nx test web`** — green (DB suites may skip without **`DATABASE_URL`**).
 - [ ] **AC4 — Sprint / epic (on completion)** (optional but recommended when marking story **done**)
   - [ ] After **`[CR]`** approves this story, set **`epic-2: done`** in [Source: `_bmad-output/implementation-artifacts/sprint-status.yaml`] if all Epic **2** stories are **done**, and consider **`epic-2-retrospective: optional`** unchanged.
 
@@ -70,13 +70,25 @@ so that **I trust the app**.
 
 ### Agent Model Used
 
-_(filled at implementation)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- Added **`## Persistence and durability`** to **`apps/api/README.md`** (Postgres-only truth, **`DATABASE_URL`**, Prisma migrations, API restart, **`nf-todo-pgdata`** / **`compose down`** vs **`down -v`**, browser refresh + Epic **3**, consistency paragraph). REST footer links to section.
+- Root **`README.md`**: **Persistence** bullet → **`apps/api/README.md#persistence-and-durability`**.
+- **`nx run api:test`** and **`nx run web:test`** (skip cache): green.
+- **AC4** (**`epic-2: done`**): left open — apply when **`[CR]`** marks this story **done**.
+
 ### File List
+
+- `apps/api/README.md`
+- `README.md`
+
+## Change Log
+
+- **2026-04-28:** Implemented Story 2.5 — persistence / durability documentation (API + root README).
 
 ---
 

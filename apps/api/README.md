@@ -16,6 +16,18 @@ Normative product and technical context: [PRD](../../_bmad-output/planning-artif
 
 - **Vitest:** `src/lib/prisma.todo.spec.ts` and `src/app/routes/api/todos.spec.ts` run only when **`DATABASE_URL`** is set (e.g. local Compose). Without Postgres, those suites are skipped; other tests still run.
 
+## Persistence and durability
+
+Todos are **durable only in PostgreSQL**. The API does **not** keep a second in-memory source of truth for todo rows: **`GET` / `POST` / `PATCH` / `DELETE`** under **`/api/todos`** all use **Prisma** against the database identified by **`DATABASE_URL`**. The schema and migrations under **`prisma/`** define what is stored long-term.
+
+**API process restart** (e.g. stopping and starting **`nx serve api`**) does **not** clear todos by itself, as long as **`DATABASE_URL`** still points at the **same** Postgres instance that already holds your data.
+
+**Docker Compose and volumes:** [`docker-compose.yml`](../../docker-compose.yml) mounts a **named volume** **`nf-todo-pgdata`** for Postgres data. **`docker compose down`** (without **`-v`**) stops containers but **keeps** that volume — data survives. **`docker compose down -v`** removes named volumes and **wipes** local database data; use only when you intend a clean slate.
+
+**Browser refresh:** Reloading the SPA re-runs the client and will **re-fetch** from the API (see Epic **3** for list UI). Whether todos “come back” after refresh depends on **server-side persistence** (above) and correct **`DATABASE_URL`** (API) / **`VITE_API_URL`** (web → API).
+
+**Consistency (MVP):** At most **one row per `id`**. **`PATCH`** updates fields on that row; **`DELETE`** removes it. Concurrent requests are ordered by **Postgres transactions** (last committed write wins per row); the app layer does not add conflicting cached state for todos.
+
 ## CORS
 
 - Env: **`CORS_ORIGINS`** — comma-separated list (e.g. `http://localhost:4200,https://app.example.com`). If unset, the API defaults to allowing **`http://localhost:4200`** for local Vite (`nx serve web` on port **4200**).
@@ -150,7 +162,7 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 }
 ```
 
-**Story 1.3** adds health, CORS, structured logging hooks, and the global error envelope. **Story 2.1** implements **`GET /api/todos`** (list). **`POST` / `PATCH` / `DELETE`** are stories **2.2–2.4**. Routes are registered from `src/app/app.ts` (explicit `register` for predictable plugin order and reliable **Vitest** runs).
+**Story 1.3** adds health, CORS, structured logging hooks, and the global error envelope. **Story 2.1** implements **`GET /api/todos`** (list). **`POST` / `PATCH` / `DELETE`** are stories **2.2–2.4**. **Story 2.5** documents [persistence and durability](#persistence-and-durability). Routes are registered from `src/app/app.ts` (explicit `register` for predictable plugin order and reliable **Vitest** runs).
 
 ## Web client (reference)
 

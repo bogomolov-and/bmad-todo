@@ -34,6 +34,8 @@ docker compose up -d
 
 Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `DATABASE_URL` matches the Compose service in [`docker-compose.yml`](./docker-compose.yml).
 
+**Persistence:** how data survives API restarts, Compose **down** vs **down -v**, and browser refresh vs server state — see [**Persistence and durability**](./apps/api/README.md#persistence-and-durability) in **`apps/api/README.md`**.
+
 ## Prisma (Todo model)
 
 The API app keeps schema and migrations under **`apps/api/prisma/`**. Prisma CLI is invoked from the **repository root** with an explicit config path (Prisma ORM 7).
