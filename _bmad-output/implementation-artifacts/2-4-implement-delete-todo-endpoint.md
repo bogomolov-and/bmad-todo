@@ -1,6 +1,6 @@
 # Story 2.4: Implement Delete Todo Endpoint
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -23,18 +23,18 @@ so that **my list stays relevant**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Repository** (AC: 1, 4)
-  - [ ] Add **`deleteTodoById`** (name may vary): **`prisma.todo.deleteMany({ where: { id } })`** (or **`delete`** with explicit not-found handling — prefer **`deleteMany`** + **`count`**). Return whether a row was removed (**`boolean`** or **`{ deleted: boolean }`**).
-- [ ] **AC2 — Service** (AC: 1, 4)
-  - [ ] Add **`removeTodoById`** (or **`deleteTodoById`** — avoid clashing with repository name): call repository; return **`{ ok: true } | { ok: false, reason: 'not_found' }`** (or throw mapping in route only — keep one clear pattern).
-- [ ] **AC3 — Route** (AC: 1–3, 6–7)
-  - [ ] Register **`fastify.delete('/todos/:id', …)`** after **`PATCH`** or in an order that does not break routing (same **`/todos/:id`** param style).
-  - [ ] **UUID** param validation → **400**; on **`not_found`** → **404**; on success **`reply.send({ data: null })`** with status **200** (explicit if needed).
-  - [ ] Optional **`todo.deleted`** info log with **`todoId`**.
-- [ ] **AC4 — Docs** (AC: 1)
-  - [ ] **`apps/api/README.md`**: mark **Delete** row with **✓**; replace **“Delete — 204”** prose with **Delete — 200** + **`{ "data": null }`** example JSON matching implementation.
-- [ ] **AC5 — Tests** (AC: 5, 8)
-  - [ ] Implement inject tests in AC8; verify list excludes deleted id.
+- [x] **AC1 — Repository** (AC: 1, 4)
+  - [x] Add **`deleteTodoById`**: **`prisma.todo.deleteMany({ where: { id } })`**; return **`true`** iff **`count > 0`**.
+- [x] **AC2 — Service** (AC: 1, 4)
+  - [x] Add **`removeTodoById`**: call repository **`deleteTodoById`** (imported as **`deleteTodoRow`**); return **`{ ok: true } | { ok: false, reason: 'not_found' }`**.
+- [x] **AC3 — Route** (AC: 1–3, 6–7)
+  - [x] Register **`fastify.delete('/todos/:id', …)`** after **`PATCH`**.
+  - [x] **UUID** param validation → **400**; **`not_found`** → **404**; success **`reply.send({ data: null })`** **200**.
+  - [x] **`todo.deleted`** info log with **`todoId`**.
+- [x] **AC4 — Docs** (AC: 1)
+  - [x] **`apps/api/README.md`**: **Delete** ✓; **Delete — 200** + JSON example **`{ "data": null }`**; table notes **`400`** bad id.
+- [x] **AC5 — Tests** (AC: 5, 8)
+  - [x] Inject tests: delete + list invariant, **404**, **400** invalid id.
 
 ## Dev Notes
 
@@ -78,13 +78,26 @@ so that **my list stays relevant**.
 
 ### Agent Model Used
 
-_(filled at implementation)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **`DELETE /api/todos/:id`:** **`deleteTodoById`** repo (**`deleteMany`**, boolean); **`removeTodoById`** service; route mirrors **`PATCH`** **`id`** validation; **200** **`{ data: null }`**; **`todo.deleted`** log.
+- **Tests:** Delete + **GET** list invariant (two rows → delete one → one id left); **404** / **400** invalid id. **`nx run api:test`** with **`DATABASE_URL`**: **23** passed; **`nx run api:build`** green.
+
 ### File List
+
+- `apps/api/src/repositories/todos.repository.ts`
+- `apps/api/src/services/todos.service.ts`
+- `apps/api/src/app/routes/api/todos.ts`
+- `apps/api/src/app/routes/api/todos.spec.ts`
+- `apps/api/README.md`
+
+## Change Log
+
+- **2026-04-28:** Implemented Story 2.4 — **`deleteTodoById`**, **`removeTodoById`**, **`DELETE`** route, tests, README ✓ and **Delete — 200** example.
 
 ---
 

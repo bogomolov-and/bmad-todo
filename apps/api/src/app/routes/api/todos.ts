@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
 import { getPrisma } from '../../../lib/prisma';
-import { createTodo, listTodos, updateTodoById } from '../../../services/todos.service';
+import { createTodo, listTodos, removeTodoById, updateTodoById } from '../../../services/todos.service';
 import {
   todoCreateBodySchema,
   todoListResponseSchema,
@@ -89,5 +89,26 @@ export default async function todoRoutes(fastify: FastifyInstance) {
     });
 
     return reply.send({ data: parsed.data });
+  });
+
+  fastify.delete('/todos/:id', async (request, reply) => {
+    const rawId = (request.params as { id: string })['id'];
+    const idParsed = z.uuid().safeParse(rawId);
+    if (!idParsed.success) {
+      throw fastify.httpErrors.badRequest(firstZodIssueMessage(idParsed.error));
+    }
+
+    const prisma = getPrisma();
+    const result = await removeTodoById(prisma, idParsed.data);
+    if (!result.ok) {
+      throw fastify.httpErrors.notFound('Todo not found');
+    }
+
+    request.log.info({
+      event: 'todo.deleted',
+      todoId: idParsed.data,
+    });
+
+    return reply.send({ data: null });
   });
 }

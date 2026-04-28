@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { TodoPatchBody } from '../schemas/todo.schemas';
 import {
   createTodo as persistTodo,
+  deleteTodoById as deleteTodoRow,
   findAllTodosForList,
   patchTodoById,
 } from '../repositories/todos.repository';
@@ -47,4 +48,15 @@ export async function updateTodoById(
     return { ok: false, reason: 'not_found' };
   }
   return { ok: true, todo: todoToJson(row) };
+}
+
+export async function removeTodoById(
+  prisma: PrismaClient,
+  id: string,
+): Promise<{ ok: true } | { ok: false; reason: 'not_found' }> {
+  const deleted = await deleteTodoRow(prisma, id);
+  if (!deleted) {
+    return { ok: false, reason: 'not_found' };
+  }
+  return { ok: true };
 }

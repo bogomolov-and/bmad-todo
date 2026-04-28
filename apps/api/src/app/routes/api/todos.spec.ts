@@ -187,4 +187,37 @@ run('Todo REST /api/todos (requires DATABASE_URL)', () => {
     const body = JSON.parse(res.payload) as { error: { code: string } };
     expect(body.error.code).toBe('BAD_REQUEST');
   });
+
+  it('DELETE returns 200 with data null and todo absent from list', async () => {
+    const keep = await prisma.todo.create({ data: { description: 'keep' } });
+    const remove = await prisma.todo.create({ data: { description: 'remove' } });
+    const del = await fastify.inject({ method: 'DELETE', url: `/api/todos/${remove.id}` });
+    expect(del.statusCode).toBe(200);
+    expect(JSON.parse(del.payload)).toEqual({ data: null });
+    expect(await prisma.todo.findUnique({ where: { id: remove.id } })).toBeNull();
+    const list = await fastify.inject({ method: 'GET', url: '/api/todos' });
+    expect(list.statusCode).toBe(200);
+    const body = JSON.parse(list.payload) as { data: Array<{ id: string }> };
+    expect(body.data.map((t) => t.id)).toEqual([keep.id]);
+  });
+
+  it('DELETE returns 404 for unknown todo id', async () => {
+    const res = await fastify.inject({
+      method: 'DELETE',
+      url: '/api/todos/6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+    });
+    expect(res.statusCode).toBe(404);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('DELETE returns 400 for invalid id param', async () => {
+    const res = await fastify.inject({
+      method: 'DELETE',
+      url: '/api/todos/not-a-uuid',
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.payload) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
 });

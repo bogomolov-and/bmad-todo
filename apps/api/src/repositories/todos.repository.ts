@@ -43,3 +43,8 @@ export async function patchTodoById(
   }
   return prisma.todo.findUnique({ where: { id } });
 }
+
+export async function deleteTodoById(prisma: PrismaClient, id: string): Promise<boolean> {
+  const result = await prisma.todo.deleteMany({ where: { id } });
+  return result.count > 0;
+}

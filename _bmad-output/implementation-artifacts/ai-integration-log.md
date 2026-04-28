@@ -22,3 +22,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | Story 2.3 `2-3-implement-update-completion-endpoint` | **`PATCH /api/todos/:id`**, find/update repo, **`updateTodoById`**, Zod + 404/400 | api | Sprint `2-3` → **review**; `todo.updated` log. | **`[CR]`**; then CS/DS **2.4**. |
 | 2026-04-28 | CR / Story 2.3 | **`patchTodoById`** (`updateMany` + fetch); PATCH max-**`description`** **400** test | api | Sprint `2-3` → **done**. | CS/DS **2.4**. |
 | 2026-04-28 | CS Story 2.4 | Create-story pack for **`DELETE /api/todos/:id`** (200 **`data: null`**, tests) | api | Sprint `2-4` → **ready-for-dev**. | Run **`[DS]`** on `2-4-implement-delete-todo-endpoint.md`. |
+| 2026-04-28 | Story 2.4 `2-4-implement-delete-todo-endpoint` | **`DELETE /api/todos/:id`**, **`deleteMany`**, 200 **`data: null`**, list test | api | Sprint `2-4` → **review**; `todo.deleted` log. | **`[CR]`**; CS/DS **2.5**. |

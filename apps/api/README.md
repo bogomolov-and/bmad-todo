@@ -63,7 +63,7 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 | List | `GET /api/todos` ✓ | — | `Todo[]` (ordered **`createdAt` asc**, **`id` asc**) | `500` `{ error: { code, message } }` |
 | Create | `POST /api/todos` ✓ | `{ "description": string }` | `Todo` | `400` validation; `500` server |
 | Update | `PATCH /api/todos/:id` ✓ | `{ "description"?: string, "completed"?: boolean }` (≥1 field) | `Todo` | `400` validation; `404` not found; `500` server |
-| Delete | `DELETE /api/todos/:id` | — | `null` or deleted id (TBD in routes) | `404`; `500` |
+| Delete | `DELETE /api/todos/:id` ✓ | — | `null` | `400` bad id; `404`; `500` |
 
 `Todo` JSON shape (camelCase):
 
@@ -119,8 +119,13 @@ Global **`setErrorHandler`** / **`setNotFoundHandler`** map failures to that err
 }
 ```
 
-**Delete — 204**  
-No body (or `{ "data": null }` if the implementation standardizes on JSON — decide in Epic 2).
+**Delete — 200**
+
+```json
+{
+  "data": null
+}
+```
 
 **Client error — 400**
 
