@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 const apiBase =
   process.env['VITE_API_URL']?.replace(/\/$/, '') ?? 'http://127.0.0.1:3000';
 
+/** Story 5-10: five distinct journeys (empty+axe, create, toggle, delete, list error) — CI counts with `mobile-viewports.spec.ts`. */
 test.describe('Todo MVP flows', () => {
   test.beforeEach(async ({ request }) => {
     let lastStatus = 0;
@@ -25,34 +26,55 @@ test.describe('Todo MVP flows', () => {
     );
   });
 
-  test('list, add, toggle, delete, and axe on shell', async ({ page }) => {
+  test('empty list shows guidance and shell passes axe', async ({ page }) => {
     await page.goto('/');
 
     await expect(
       page.getByRole('heading', { level: 1, name: /nf-todo/i }),
     ).toBeVisible();
 
+    await expect(page.getByText(/no todos yet/i)).toBeVisible();
+    await expect(
+      page.getByText(/add a task using the field above/i),
+    ).toBeVisible();
+
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
+  });
 
-    await expect(page.getByText(/no todos yet/i)).toBeVisible();
+  test('user can create a todo from empty list', async ({ page }) => {
+    await page.goto('/');
 
-    await page.getByLabel(/new todo/i).fill('Playwright e2e todo');
+    await page.getByLabel(/new todo/i).fill('E2E create journey');
     await page.getByRole('button', { name: /^add$/i }).click();
-    await expect(page.getByText('Playwright e2e todo')).toBeVisible();
+    await expect(page.getByText('E2E create journey')).toBeVisible();
+  });
 
+  test('user can mark a todo complete', async ({ page }) => {
+    await page.goto('/');
+
+    await page.getByLabel(/new todo/i).fill('E2E toggle journey');
+    await page.getByRole('button', { name: /^add$/i }).click();
     await page
       .getByRole('checkbox', {
-        name: /mark "playwright e2e todo" as done/i,
+        name: /mark "e2e toggle journey" as done/i,
       })
       .click();
     await expect(
-      page.locator('li', { hasText: 'Playwright e2e todo' }).getByText('Done'),
+      page.locator('li', { hasText: 'E2E toggle journey' }).getByText('Done'),
     ).toBeVisible();
+  });
 
+  test('user can delete a todo and return to empty state', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    await page.getByLabel(/new todo/i).fill('E2E delete journey');
+    await page.getByRole('button', { name: /^add$/i }).click();
     await page
       .getByRole('button', {
-        name: /delete "playwright e2e todo"/i,
+        name: /delete "e2e delete journey"/i,
       })
       .click();
     await expect(page.getByText(/no todos yet/i)).toBeVisible();

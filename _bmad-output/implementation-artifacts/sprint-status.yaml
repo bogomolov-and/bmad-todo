@@ -1,5 +1,5 @@
 # generated: 2026-04-29
-# last_updated: 2026-04-29 (5-9 Compose CR + done)
+# last_updated: 2026-04-29 (5-10 E2E CR + done; epic-5 done)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -61,7 +61,7 @@ development_status:
   4-3-mvp-acceptance-and-release-readiness-check: done
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-add-eslint-target-for-api: done
   5-2-add-msw-baseline-for-web-hook-tests: done
   5-3-expose-openapi-docs-for-fastify-api: done
@@ -71,5 +71,5 @@ development_status:
   5-7-prd-refresh-session-stability-evidence: done
   5-8-prd-uat-script-core-flows: done
   5-9-docker-compose-full-app-parity: done
-  5-10-e2e-baseline-five-plus-tests: ready-for-dev
+  5-10-e2e-baseline-five-plus-tests: done
   epic-5-retrospective: optional

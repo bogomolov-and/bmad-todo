@@ -110,7 +110,7 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 **Non-blocking follow-ups (quality / evidence):**
 
-- Complete Story **5-10** (and refresh evidence when UX changes) for broader E2E counts. Compose **full** profile + web image — Story **5-9**; see [README — Full stack in Docker](../../README.md#full-stack-in-docker-compose-profile-full) and [`docker-compose.yml`](../../docker-compose.yml).
+- Refresh E2E / evidence when primary UX copy or flows change — **11** Chromium journeys in **`web-e2e`** (Story **5-10**): [`todo-flows.spec.ts`](../../apps/web-e2e/src/todo-flows.spec.ts), [`mobile-viewports.spec.ts`](../../apps/web-e2e/src/mobile-viewports.spec.ts). Compose **full** profile — Story **5-9**; [README](../../README.md#full-stack-in-docker-compose-profile-full), [`docker-compose.yml`](../../docker-compose.yml).
 - Optional architecture item: **nightly** CI — [`architecture-alignment-summary.md`](./architecture-alignment-summary.md) §2 (not PRD-required).
 
 ---
@@ -119,4 +119,4 @@ Actionable **P0** items that must be cleared before calling the MVP “shipped�
 
 When the PRD or major features change, update this matrix in the same PR as the behavior change, or immediately after merge. Prefer linking new evidence files here rather than duplicating long prose from `mvp-release-readiness.md`. PRD **§14** remains process guidance, not a row in this matrix.
 
-**Last updated:** 2026-04-29 (CR **5-9**: README tear-down / platform note; §8 follow-up for **5-9** closed.)
+**Last updated:** 2026-04-29 (CR **5-10**: UAT appendix Chromium-only note; story **5-10** closed.)

@@ -52,12 +52,12 @@ Optional: start from an **empty list** — delete existing todos via UI or `DELE
 
 ## Appendix A — Automated run log (dev story execution)
 
-**Date:** 2026-04-28  
+**Date:** 2026-04-29 (Story **5-10** — split core journeys)  
 **Environment:** Postgres via Compose; API `nx serve api` with `DATABASE_URL=postgresql://todo:todo@localhost:5432/todo`; command:
 
 `CI=true VITE_API_URL=http://127.0.0.1:3000 npm run e2e`
 
-**Result:** **8 passed** (Playwright **chromium** only in CI mode): **2** tests in **`todo-flows.spec.ts`** (core CRUD + axe; list GET failure + **Retry**) and **6** in **`mobile-viewports.spec.ts`** (three viewports × CRUD + Retry each).  
+**Result:** **11 passed** (Playwright **chromium** only in CI mode): **5** tests in **`todo-flows.spec.ts`** (empty + axe; create; toggle **Done**; delete → empty; list GET failure + **Retry**) and **6** in **`mobile-viewports.spec.ts`** (three viewports × CRUD + Retry each). **CR 5-10:** counts are **Chromium-only** (local non-CI may run extra browser projects).  
 
 If this log goes stale, re-run **`npm run e2e`** per [README](../../README.md).
 
