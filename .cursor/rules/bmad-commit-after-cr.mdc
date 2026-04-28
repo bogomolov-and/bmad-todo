@@ -1,0 +1,8 @@
+---
+description: After a BMad code review (CR), commit workflow outcomes to git.
+alwaysApply: true
+---
+
+# Git commits after code review
+
+When you finish a **BMad CR** (adversarial code review) for a story—after updating sprint status, story file, integration log, and any small CR-driven code fixes—**create a git commit** that captures those changes. Use a clear message (e.g. scope + story id + "CR: approve" or summary of fixes). If the user asked to combine DS+CR in one commit, follow their preference; otherwise prefer a dedicated commit for the CR close-out when it is a separate pass.
