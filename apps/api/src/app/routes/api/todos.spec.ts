@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../../app';
 import { createPrismaClient } from '../../../lib/prisma';
 
@@ -22,6 +22,10 @@ run('GET /api/todos (requires DATABASE_URL)', () => {
     fastify = await buildTestApp();
   });
 
+  afterEach(async () => {
+    await prisma.todo.deleteMany();
+  });
+
   afterAll(async () => {
     await prisma.todo.deleteMany();
     await prisma.$disconnect();
@@ -29,14 +33,12 @@ run('GET /api/todos (requires DATABASE_URL)', () => {
   });
 
   it('returns empty list', async () => {
-    await prisma.todo.deleteMany();
     const res = await fastify.inject({ method: 'GET', url: '/api/todos' });
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.payload)).toEqual({ data: [] });
   });
 
   it('returns todos ordered by createdAt asc then id asc', async () => {
-    await prisma.todo.deleteMany();
     const older = await prisma.todo.create({
       data: {
         description: 'older',
@@ -49,26 +51,22 @@ run('GET /api/todos (requires DATABASE_URL)', () => {
         createdAt: new Date('2026-01-02T12:00:00.000Z'),
       },
     });
-    try {
-      const res = await fastify.inject({ method: 'GET', url: '/api/todos' });
-      expect(res.statusCode).toBe(200);
-      const body = JSON.parse(res.payload) as {
-        data: Array<{
-          id: string;
-          description: string;
-          completed: boolean;
-          createdAt: string;
-        }>;
-      };
-      expect(body.data).toHaveLength(2);
-      expect(body.data[0].id).toBe(older.id);
-      expect(body.data[0].description).toBe('older');
-      expect(body.data[0].completed).toBe(false);
-      expect(body.data[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-      expect(body.data[1].id).toBe(newer.id);
-      expect(body.data[1].description).toBe('newer');
-    } finally {
-      await prisma.todo.deleteMany();
-    }
+    const res = await fastify.inject({ method: 'GET', url: '/api/todos' });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.payload) as {
+      data: Array<{
+        id: string;
+        description: string;
+        completed: boolean;
+        createdAt: string;
+      }>;
+    };
+    expect(body.data).toHaveLength(2);
+    expect(body.data[0].id).toBe(older.id);
+    expect(body.data[0].description).toBe('older');
+    expect(body.data[0].completed).toBe(false);
+    expect(body.data[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(body.data[1].id).toBe(newer.id);
+    expect(body.data[1].description).toBe('newer');
   });
 });

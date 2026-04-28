@@ -1,6 +1,6 @@
 # Story 2.1: Implement List Todos Endpoint
 
-Status: review
+Status: done
 
 ## Story
 
@@ -101,6 +101,16 @@ Composer (Cursor agent)
 - `apps/api/src/app/routes/api/todos.ts`, `todos.spec.ts`
 - `apps/api/src/app/app.ts`
 - `apps/api/README.md`
+
+### Review Findings
+
+Code review (`CR`, 2026-04-28).
+
+- [x] [Review][Patch] **`todos.spec.ts`** should clear todos after each test so a failed assertion after **`create`** does not leave rows — added **`afterEach`** `deleteMany` (same hygiene as Story **1.2** CR for Prisma tests).
+
+- [x] [Review][Defer] **`getPrisma()`** singleton vs **`createPrismaClient()`** in tests uses two pools; acceptable for now. Consider a shared test **`decorate('prisma')`** hook in a later hardening story if connection limits bite.
+
+**Dismissed:** List route returning plain object vs `reply.send` matches **`health`** pattern; no change.
 
 ---
 
