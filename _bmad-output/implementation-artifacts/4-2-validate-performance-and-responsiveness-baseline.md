@@ -1,6 +1,6 @@
 # Story 4.2: Validate Performance and Responsiveness Baseline
 
-Status: review
+Status: done
 
 ## Story
 
@@ -51,6 +51,10 @@ _(none)_
 - **Code:** No change required for baseline — **`useTodosList`** already documents **`staleTime: 30_000`**; **`index.html`** has **`viewport`** meta; MUI stacks wrap on small screens.
 - **Verification:** **`nx run web:lint`**, **`nx test web`**, **`nx test api`** executed green after doc-only change.
 
+### Code review record
+
+- **2026-04-28:** **[CR]** Adversarial review (Blind Hunter, Edge Case Hunter, Acceptance Auditor). Triage: **0** patch, **0** defer, **0** decision-needed. **`nx preview web`** target verified. Sprint **`4-2` → `done`**.
+
 ### File List
 
 - `README.md`
@@ -60,8 +64,9 @@ _(none)_
 
 ## Story completion status
 
-**review** — Implementation complete; run **`[CR]`** then mark **done**.
+**done** — **`[CR]`** complete (clean review).
 
 ## Change Log
 
 - **2026-04-28:** Create-story + Dev-story (**CS**/**DS**) — Story **4.2** baseline checklist and sprint **`4-2` → `review`**.
+- **2026-04-28:** Code review (**CR**) — approve; sprint **`4-2` → `done`**.
