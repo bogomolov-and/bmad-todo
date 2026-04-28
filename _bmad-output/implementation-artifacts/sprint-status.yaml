@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CR: story 4-4 → done; CI/E2E/coverage review clean)
+# last_updated: 2026-04-28 (CS: story 4-5 backlog → ready-for-dev; GCP/terraform story pack)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -56,7 +56,7 @@ development_status:
   epic-4: in-progress
   4-1-end-to-end-error-state-coverage: done
   4-2-validate-performance-and-responsiveness-baseline: done
-  4-3-mvp-acceptance-and-release-readiness-check: backlog
   4-4-ci-coverage-and-e2e-baseline: done
-  4-5-deploy-and-infrastructure-baseline-gcp: backlog
+  4-5-deploy-and-infrastructure-baseline-gcp: ready-for-dev
+  4-3-mvp-acceptance-and-release-readiness-check: backlog
   epic-4-retrospective: optional

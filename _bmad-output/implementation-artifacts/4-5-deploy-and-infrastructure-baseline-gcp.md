@@ -1,0 +1,107 @@
+# Story 4.5: Deploy and Infrastructure Baseline (GCP)
+
+Status: ready-for-dev
+
+<!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
+
+## Story
+
+As a **team**,
+I want **a documented path from build to running services**,
+so that **the MVP matches the architecture deployment model**.
+
+## Acceptance Criteria
+
+1. **Terraform baseline:** **`infra/terraform/`** (or documented equivalent under repo root) defines **baseline GCP** resources aligned with **`architecture.md`** — at minimum **Artifact Registry** (Docker repository for **`api`** image), **Cloud Run** service definition(s) for **`api`** (and optionally **`web`** if not using separate static hosting), and **IAM** wiring (e.g. runtime service account, least-privilege roles for Cloud Run to pull from Artifact Registry and to reach **Cloud SQL** / **`DATABASE_URL`** when applicable). [Source: `todo-app-epics-and-stories.md` — Story 4.5; `architecture.md` — IaC, GCP]
+
+2. **Terraform docs:** **`infra/terraform/README.md`** explains **prerequisites** (GCP project, `gcloud` / Terraform auth), **required variables** (project id, region, repository id, image names — **no secrets** in repo), **`terraform plan`** / **`apply`** order, and **what is intentionally out of scope** for this MVP baseline (e.g. full VPC peering, multi-env workspaces) with pointers to follow-up epics if any.
+
+3. **CI/CD path (documented + scaffold):** A **GitHub Actions** workflow (or extension of existing **`.github/workflows/`**) documents and implements a **mergeable** path: build **`api`** container image (Dockerfile under **`apps/api`** or repo root as chosen), push to **Artifact Registry**, run **`prisma migrate deploy`** against the **target** database **before** or as part of rollout (per architecture **Backend Testing** / migrations), then deploy **Cloud Run** revision — **without undocumented manual-only steps** for the happy path. If full GCP execution requires org secrets not yet available, the workflow may use **`workflow_dispatch`** + **clear inputs** and **document** required repository secrets (`GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `DATABASE_URL` for migrate, etc.) in **`infra/terraform/README.md`** and root **`README.md`** under deploy. [Source: `todo-app-epics-and-stories.md` — Story 4.5; `architecture.md` — CI/CD, Migrations]
+
+4. **`web` delivery:** Document and wire **one** chosen path: **(A)** static assets to **Cloud Storage + load balancer / Firebase Hosting**, or **(B)** **`web`** as a second **Cloud Run** (nginx or `serve-static`) — pick **one** for MVP and state **`VITE_API_URL`** / CORS implications in README. [Source: `architecture.md` — Frontend delivery; CORS]
+
+5. **Secrets:** No **`DATABASE_URL`**, tokens, or SA keys committed to git or **`ai-integration-log.md`**. Use **GitHub Encrypted Secrets** / **GCP Secret Manager** references only; **`.env.example`** stays non-secret. [Source: `architecture.md` — Secrets; epics Story 4.5]
+
+6. **Verification:** **`nx run web:lint`**, **`nx test web`**, **`nx test api`**, **`terraform fmt -check`** (or **`terraform validate`** with `-backend=false`** if no remote state yet) succeed locally from documented instructions. **`nx build web`** and **`api`** production build unchanged unless required for containerization.
+
+## Tasks / Subtasks
+
+- [ ] **AC1 — Terraform layout** (AC: 1, 2, 5, 6)
+  - [ ] Add **`infra/terraform/`** with minimal modules or flat `.tf` files; **Artifact Registry** + **Cloud Run** + **IAM** baseline; variables for project/region.
+- [ ] **AC2 — Terraform README** (AC: 2, 5)
+  - [ ] **`infra/terraform/README.md`**: plan/apply, variables, auth, secrets policy, out-of-scope notes.
+- [ ] **AC3 — Container + API image** (AC: 3, 6)
+  - [ ] **`Dockerfile`** (or **`apps/api/Dockerfile`**) multi-stage: Node 24, **`prisma generate`**, **`nx build api`** or dist copy, runtime **`node`** entry; healthcheck optional; document **`DATABASE_URL`** at runtime for Cloud Run.
+- [ ] **AC4 — Deploy workflow** (AC: 3, 5)
+  - [ ] **`.github/workflows/`** deploy workflow: build/push image, migrate step, deploy Cloud Run; document required secrets; use **OIDC** to GCP where possible (no long-lived JSON keys in repo).
+- [ ] **AC5 — Web deploy path** (AC: 4)
+  - [ ] Document chosen **`web`** hosting path and env (**`VITE_API_URL`**, **`CORS_ORIGINS`**) in **`README.md`** and/or **`infra/terraform/README.md`**.
+- [ ] **AC6 — Verification** (AC: 6)
+  - [ ] Run **`nx`** lint/tests/build; **`terraform fmt -check`** on **`infra/terraform`**.
+
+## Dev Notes
+
+### Epic and dependencies
+
+- **Epic 4** — Story **4.5** [Source: `todo-app-epics-and-stories.md` — Story 4.5; **Suggested Delivery Order** position **17** (before **4.3**)].
+- **Depends on:** **Story 4.4** (**CI/E2E** — **done**), **Story 2.5** (persistence — **done**).
+- **Unlocks:** **Story 4.3** (MVP acceptance checklist references deploy/infra compliance).
+
+### Architecture compliance (must follow)
+
+| Topic | Source |
+|--------|--------|
+| Terraform on GCP, Artifact Registry, Cloud Run | `architecture.md` — Infrastructure and Deployment, ADR-006 |
+| **`prisma migrate deploy`** before app start in prod/CI | `architecture.md` — ORM and migrations |
+| HTTPS / logging on Cloud Run | `architecture.md` — Transport security, Observability |
+| Conventional Commits for infra | `architecture.md` — Git Workflow Patterns |
+| No secrets in repo / AI log | `architecture.md` — Secrets; repo rules |
+
+### Previous story intelligence (4.4)
+
+- **`.github/workflows/ci.yml`** already runs **lint**, **tests + coverage**, **builds**, **Postgres**, **`migrate deploy`**, **Playwright** — extend or add **`deploy.yml`** without breaking **`ci.yml`**.
+- **`CORS_ORIGINS`** and **`VITE_API_URL`** must stay consistent across **preview**, **E2E**, and **prod** docs.
+
+### Git intelligence
+
+- Recent infra-adjacent work: **`128c150`** (Story **4.4** CI + E2E).
+
+### Suggested file touch list
+
+- `infra/terraform/**/*.tf` — **NEW**
+- `infra/terraform/README.md` — **NEW**
+- `apps/api/Dockerfile` or `Dockerfile` — **NEW** or **UPDATE**
+- `.github/workflows/deploy.yml` (or name per convention) — **NEW**
+- `README.md` — **UPDATE** (deploy section, links to **`infra/terraform`**)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` — **UPDATE**
+- `_bmad-output/implementation-artifacts/ai-integration-log.md` — **UPDATE**
+
+### References
+
+- [Source: `todo-app-epics-and-stories.md` — Story 4.5, Suggested Delivery Order]
+- [Source: `architecture.md` — Infrastructure and Deployment, CI/CD, Secrets]
+- [Source: `docker-compose.yml` — local Postgres shape vs Cloud SQL later]
+
+## Dev Agent Record
+
+### Agent Model Used
+
+_(filled by dev agent)_
+
+### Debug Log References
+
+### Completion Notes List
+
+### File List
+
+## Project context reference
+
+- No **`project-context.md`** in repo; **`architecture.md`** + epics + prior story files are normative.
+
+## Story completion status
+
+**ready-for-dev** — Run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+
+## Change Log
+
+- **2026-04-28:** Create-story (**CS**) — Story **4.5** GCP / Terraform / deploy baseline pack; sprint **`4-5` → `ready-for-dev`** (sprint keys reordered so **4-5** precedes **4-3** for dependency order).
