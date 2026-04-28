@@ -26,3 +26,4 @@ Append-only log for **substantive** AI-assisted implementation (session end, mer
 | 2026-04-28 | CR / Story 2.4 | Double-**`DELETE`** → **404** inject test | api | Sprint `2-4` → **done**. | CS/DS **2.5** (epic 2 almost complete). |
 | 2026-04-28 | CS Story 2.5 | Create-story pack for persistence / durability docs (Postgres, volumes) | api, docs | Sprint `2-5` → **ready-for-dev**. | Run **`[DS]`** on `2-5-ensure-persistence-durability-across-sessions.md`. |
 | 2026-04-28 | Story 2.5 `2-5-ensure-persistence-durability-across-sessions` | Persistence section in **`apps/api/README`**, root README link | api, docs | Sprint `2-5` → **review**. | **`[CR]`**; then **`epic-2: done`** per story AC4. |
+| 2026-04-28 | CR / Story 2.5 | Concurrency doc wording; **`epic-2` → done** | api, docs | Sprint `2-5` → **done**; Epic **2** complete. | Epic **2** retrospective optional; CS **3.1**. |

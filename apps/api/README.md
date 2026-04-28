@@ -26,7 +26,7 @@ Todos are **durable only in PostgreSQL**. The API does **not** keep a second in-
 
 **Browser refresh:** Reloading the SPA re-runs the client and will **re-fetch** from the API (see Epic **3** for list UI). Whether todos “come back” after refresh depends on **server-side persistence** (above) and correct **`DATABASE_URL`** (API) / **`VITE_API_URL`** (web → API).
 
-**Consistency (MVP):** At most **one row per `id`**. **`PATCH`** updates fields on that row; **`DELETE`** removes it. Concurrent requests are ordered by **Postgres transactions** (last committed write wins per row); the app layer does not add conflicting cached state for todos.
+**Consistency (MVP):** At most **one row per `id`**. **`PATCH`** updates fields on that row; **`DELETE`** removes it. Concurrent clients hitting the same row rely on **Postgres** transaction semantics (default **READ COMMITTED**); the API does not add an in-memory merge layer or second source of truth for todo rows.
 
 ## CORS
 

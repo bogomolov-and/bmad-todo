@@ -1,6 +1,6 @@
 # Story 2.5: Ensure Persistence Durability Across Sessions
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -27,8 +27,8 @@ so that **I trust the app**.
   - [x] Update [Source: `README.md`] with cross-link to **`apps/api/README.md#persistence-and-durability`** under **Database**.
 - [x] **AC3 — Verification** (AC: 5)
   - [x] Run **`npx nx test api`** and **`npx nx test web`** — green (DB suites may skip without **`DATABASE_URL`**).
-- [ ] **AC4 — Sprint / epic (on completion)** (optional but recommended when marking story **done**)
-  - [ ] After **`[CR]`** approves this story, set **`epic-2: done`** in [Source: `_bmad-output/implementation-artifacts/sprint-status.yaml`] if all Epic **2** stories are **done**, and consider **`epic-2-retrospective: optional`** unchanged.
+- [x] **AC4 — Sprint / epic (on completion)** (optional but recommended when marking story **done**)
+  - [x] After **`[CR]`** approves this story, set **`epic-2: done`** in [Source: `_bmad-output/implementation-artifacts/sprint-status.yaml`] if all Epic **2** stories are **done**, and consider **`epic-2-retrospective: optional`** unchanged.
 
 ## Dev Notes
 
@@ -79,16 +79,27 @@ Composer (Cursor agent)
 - Added **`## Persistence and durability`** to **`apps/api/README.md`** (Postgres-only truth, **`DATABASE_URL`**, Prisma migrations, API restart, **`nf-todo-pgdata`** / **`compose down`** vs **`down -v`**, browser refresh + Epic **3**, consistency paragraph). REST footer links to section.
 - Root **`README.md`**: **Persistence** bullet → **`apps/api/README.md#persistence-and-durability`**.
 - **`nx run api:test`** and **`nx run web:test`** (skip cache): green.
-- **AC4** (**`epic-2: done`**): left open — apply when **`[CR]`** marks this story **done**.
+- **AC4:** **`epic-2: done`** and **`2-5` → `done`** in **`sprint-status.yaml`** (CR closure).
 
 ### File List
 
 - `apps/api/README.md`
 - `README.md`
 
+### Review Findings
+
+Code review (`CR`, 2026-04-28).
+
+- [x] [Review][Patch] **Consistency** paragraph implied strict “last write wins per row” ordering; with default **READ COMMITTED** that is oversimplified. Reworded to **Postgres** transaction semantics + no in-memory merge layer.
+
+**Dismissed:** Root vs API README split is appropriate; no duplicate volume essay in root.
+
+**Defer:** Production backup / HA — out of MVP scope.
+
 ## Change Log
 
 - **2026-04-28:** Implemented Story 2.5 — persistence / durability documentation (API + root README).
+- **2026-04-28 (CR):** Wording fix for concurrency; **`epic-2`** closed in sprint status.
 
 ---
 
