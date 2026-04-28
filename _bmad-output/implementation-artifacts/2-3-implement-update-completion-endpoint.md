@@ -1,0 +1,120 @@
+# Story 2.3: Implement Update Completion Endpoint
+
+Status: ready-for-dev
+
+<!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
+
+## Story
+
+As a **user**,
+I want **to mark tasks complete or active**,
+so that **I can track progress**.
+
+## Acceptance Criteria
+
+1. **`PATCH /api/todos/:id`** (full path **`/api/todos/:id`** with existing **`prefix: '/api'`** on the todos plugin) accepts JSON with **at least one** of **`description`** (string, same rules as create) or **`completed`** (boolean), per **`todoPatchBodySchema`** in [Source: `apps/api/src/schemas/todo.schemas.ts`]. On success returns **HTTP 200** with **`{ "data": Todo }`**, where **`Todo`** matches **`todoResponseSchema`** (**`id`**, **`description`**, **`completed`**, **`createdAt`** ISO string). Align with [Source: `apps/api/README.md` — REST contract, Update row].
+2. **Completion behavior:** For an **existing** todo, **`PATCH`** with **`{ "completed": true }`** or **`{ "completed": false }`** persists that **`completed`** value and returns the **updated** row (**`createdAt`** unchanged; **`description`** unchanged unless also sent in the same request). Epic intent is **progress tracking** — support **idempotent** “set state” (client sends desired **`completed`**), not a mystery server-side flip without a body.
+3. **`description`** updates (optional in this story but same endpoint): If **`description`** is present in the body, apply it with the same validation as create (**non-empty**, max **500** via schema). **`PATCH`** with **only** **`description`** is valid per **`todoPatchBodySchema`**; **`PATCH`** with **neither** field fails **400** (refine message already in schema).
+4. **Not found:** **`id`** that is a **well-formed UUID** but **does not exist** in the database → **HTTP 404** with error envelope **`code: 'NOT_FOUND'`** (or equivalent user-safe message) per [Source: `apps/api/src/app/plugins/error-handler.ts`]. Use **`fastify.httpErrors.notFound(...)`** or consistent pattern with other routes.
+5. **Malformed `id`:** If the **`:id`** param is **not** a valid **UUID** string, return **400** **`BAD_REQUEST`** with a clear **`message`** (validate early so Prisma is not called with invalid id shape — avoids ambiguous DB errors). [Source: `architecture.md` — route params **`:id`**; Prisma **`Todo.id`** is UUID.]
+6. **Errors:** Validation failures → **400** **`BAD_REQUEST`** (reuse **`firstZodIssueMessage`** pattern from [Source: `apps/api/src/app/routes/api/todos.ts`]); unexpected server/DB errors → **5xx** with generic **`message`**, structured **`http.request.error`** logging (Story **1.3**). Optional success log: **`event: 'todo.updated'`** with **`todoId`** per [Source: `architecture.md` — Backend logging].
+7. **Regression:** **`GET /api/todos`** and **`POST /api/todos`** behaviors from Stories **2.1** and **2.2** remain unchanged (same ordering, **201** on create, envelopes).
+8. **Tests:** **`nx test api`** green. Extend **`todos.spec.ts`** (or co-located spec) with **`fastify.inject`** cases: **200** — patch **`completed`** **false → true** (assert response and optional DB read); **404** — random UUID with no row; **400** — empty body **`{}`** (violates refine); **400** — invalid **`id`** segment (non-UUID). **Same DB guard** as prior stories: skip when **`DATABASE_URL`** unset; **`createPrismaClient()`** in **`beforeAll`** only; **`afterEach`** **`prisma.todo.deleteMany()`**.
+
+## Tasks / Subtasks
+
+- [ ] **AC1 — Repository** (AC: 2, 4)
+  - [ ] Add **`findTodoById`** (or **`findById`**) returning **`Todo | null`** via **`prisma.todo.findUnique({ where: { id } })`**.
+  - [ ] Add **`updateTodo`** (name may vary) applying **partial** **`data`** (**`completed`** and/or **`description`** only — never **`id`** / **`createdAt`** from client).
+- [ ] **AC2 — Service** (AC: 2, 4)
+  - [ ] Add **`updateTodoById`** (or similar): validate business flow **find → if null return signal or throw mapping** — prefer **return type** **`{ ok: true, todo: TodoListItemJson } | { ok: false, reason: 'not_found' }`** **or** throw after route checks id format; keep **route thin** and errors consistent with existing **httpErrors** usage.
+  - [ ] Map persisted row through the same **`todoToJson`** / list-json shape as list and create [Source: `apps/api/src/services/todos.service.ts`].
+- [ ] **AC3 — Route** (AC: 1, 3–6)
+  - [ ] Register **`fastify.patch('/todos/:id', …)`**; read **`request.params['id']`** (or typed params).
+  - [ ] **UUID check** on param before Prisma → **400** if invalid.
+  - [ ] **`todoPatchBodySchema.safeParse(request.body)`** → **400** with **`firstZodIssueMessage`** on failure.
+  - [ ] If todo missing → **404**; else update → **`todoResponseSchema.safeParse`** on outbound DTO → on mismatch log **`event: 'todo.update.schema_mismatch'`** (or similar) + **500**.
+  - [ ] Return **200** with **`{ data: … }`** (same envelope as list item).
+- [ ] **AC4 — Docs** (AC: 1)
+  - [ ] Update [Source: `apps/api/README.md`] — mark **Update** as implemented (**✓**) when behavior matches the table.
+- [ ] **AC5 — Tests** (AC: 8)
+  - [ ] Add inject tests listed in AC8; keep existing list/create tests green.
+
+## Dev Notes
+
+### Carry-over from Stories 2.1–2.2
+
+- **Patterns:** **`getPrisma()`**, **`firstZodIssueMessage`**, outbound **`safeParse`**, **`reply.code(201)`** only on create — **PATCH** uses default **200**.
+- **Tests:** **`TODO_DESCRIPTION_MAX_LENGTH`** import pattern from create CR for max-length cases if you add **description** patch tests; **`afterEach`** cleanup is mandatory [Source: `apps/api/src/app/routes/api/todos.spec.ts`].
+- **Naming collision:** Route file imports **`createTodo`** from service; new service symbols should avoid shadowing **`FastifyRequest`** helpers — use distinct names (**`updateTodoById`** etc.).
+
+### Architecture compliance (must follow)
+
+| Topic | Source |
+|--------|--------|
+| **`/api/todos`**, **`{ data }`**, **`{ error }`** | `architecture.md` — Format Patterns; `apps/api/README.md` |
+| Zod at route boundary | `architecture.md`; **`todoPatchBodySchema`** already defined |
+| Route → service → repository | `architecture.md` — Structure Patterns |
+
+### Out of scope (later stories)
+
+- **`DELETE /api/todos/:id`** — Story **2.4**.
+- **PATCH** that only changes fields not in MVP contract beyond **`description` / `completed`** — none planned.
+- **Frontend toggle** — Epic **3**.
+
+### Suggested file touch list
+
+- `apps/api/src/repositories/todos.repository.ts` — **UPDATE**
+- `apps/api/src/services/todos.service.ts` — **UPDATE**
+- `apps/api/src/app/routes/api/todos.ts` — **UPDATE**
+- `apps/api/src/app/routes/api/todos.spec.ts` — **UPDATE**
+- `apps/api/README.md` — **UPDATE**
+- `apps/api/src/schemas/todo.schemas.ts` — **READ** unless **`todoPatchBodySchema`** is genuinely wrong (prefer story note + PM if change needed)
+
+### Testing requirements
+
+- Seed a todo with **`prisma.todo.create`**, **`PATCH`** with **`completed: true`**, assert **200** and **`body.data.completed === true`**; optionally **`findUnique`** to confirm persistence.
+- **404** test: use a random UUID v4 string that was never inserted.
+- **400** invalid id: e.g. **`not-a-uuid`** or **`123`** as **`:id`**.
+
+### References
+
+- [Source: `_bmad-output/planning-artifacts/todo-app-epics-and-stories.md` — Epic 2, Story 2.3]
+- [Source: `_bmad-output/planning-artifacts/architecture.md` — API Naming, Structure Patterns, logging]
+- [Source: `_bmad-output/implementation-artifacts/2-2-implement-create-todo-endpoint.md` — POST patterns, review hygiene]
+- [Source: `apps/api/prisma/schema.prisma` — `Todo` model]
+
+### Project context
+
+- No **`project-context.md`**; **`architecture.md`** + **`apps/api/README.md`** + this story are normative.
+
+## Dev Agent Record
+
+### Agent Model Used
+
+_(filled at implementation)_
+
+### Debug Log References
+
+### Completion Notes List
+
+### File List
+
+---
+
+## Previous story intelligence (2.2)
+
+- **`POST`** uses **`todoCreateBodySchema`**, **`reply.code(201)`**, **`todo.created`** log, outbound **`todoResponseSchema.safeParse`**.
+- **Tests:** six route tests including max-length **400** for create; suite title **`Todo REST /api/todos`**.
+
+## Git intelligence summary
+
+- Use **`feat(api):`** scope for the update endpoint (e.g. **`feat(api): add PATCH todo update endpoint`**) per architecture Conventional Commits examples.
+
+## Latest technical information
+
+- **Fastify** dynamic route **`/todos/:id`** with **`prefix: '/api'`** → **`PATCH /api/todos/:id`**. Confirm **`params`** typing if using **`FastifyRequest`** generics.
+
+---
+
+**Ultimate context engine analysis completed — comprehensive developer guide created.**
