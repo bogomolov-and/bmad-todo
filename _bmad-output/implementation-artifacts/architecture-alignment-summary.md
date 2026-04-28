@@ -85,7 +85,7 @@ Use this as seed material when you run **create-epics** / **correct-course** —
 3. **OpenAPI** generation from Zod/Fastify (`@fastify/swagger` + publish pipeline) per API documentation phased plan.  
 4. **Nightly** workflow (full `nx` graph test + E2E against Compose) per optional CI gate.  
 5. **npm audit / supply chain** chore or Dependabot policy (called out as known issue in MVP readiness).  
-6. **ESLint on `api`:** add **`@nx/eslint:lint`** (or root ESLint project refs) so `npm run lint` and CI can lint **`apps/api`** the same way as **`web`**.
+6. **ESLint on `api`:** add **`@nx/eslint:lint`** (or root ESLint project refs) so `npm run lint` and CI can lint **`apps/api`** the same way as **`web`** — tracked as Story **`5-1`** (`5-1-add-eslint-target-for-api.md`).
 
 ---
 

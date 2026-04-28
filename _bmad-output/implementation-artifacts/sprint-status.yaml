@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CR: story 4-3 review → done; Epic 4 complete)
+# last_updated: 2026-04-28 (CS: Epic 5 + story 5-1 API ESLint; ready-for-dev)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -60,3 +60,7 @@ development_status:
   4-5-deploy-and-infrastructure-baseline-gcp: done
   4-3-mvp-acceptance-and-release-readiness-check: done
   epic-4-retrospective: optional
+
+  epic-5: in-progress
+  5-1-add-eslint-target-for-api: ready-for-dev
+  epic-5-retrospective: optional
