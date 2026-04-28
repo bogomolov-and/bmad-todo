@@ -36,7 +36,7 @@ Run from the **repository root** (after `npm ci`). Uses the same **Compose** `DA
 | `npm run db:up` | Start Postgres (`docker compose up -d`). |
 | `npm run db:down` | Stop Compose services (`docker compose down`). |
 | `npm run dev` | **Web + API** dev servers in parallel (`nx run-many` **serve** on **4200** + **3000**). Ensure DB is up if the API needs Postgres. |
-| `npm run dev:stack` | **`db:up`** then **`dev`** (one command for local full stack processes). |
+| `npm run dev:stack` | **`db:up`** then **`dev`** (one command for local full stack processes). Copy **`.env.example`** → **`.env`** at the repo root so **`DATABASE_URL`** is set — the API loads that file on startup when run via Nx. |
 | `npm run build` | Production **`nx build`** for **`web`** and **`api`**. |
 | `npm run lint` | ESLint + **jsx-a11y** for **`web`** only (`api` has no Nx **`lint`** target yet — CI still invokes **`run-many`** for both; see [alignment doc](./_bmad-output/implementation-artifacts/architecture-alignment-summary.md)). |
 | `npm run test` | Vitest for **`web`** and **`api`** (no coverage thresholds on API unless `DATABASE_URL` / `CI` set — see `apps/api/vitest.config.mts`). |
