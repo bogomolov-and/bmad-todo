@@ -34,7 +34,17 @@ docker compose up -d
 
 Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `DATABASE_URL` matches the Compose service in [`docker-compose.yml`](./docker-compose.yml).
 
-> **Story 1.2** adds the Prisma `Todo` model, first migration, and API contract. Until then, the API runs without a database dependency for local smoke.
+## Prisma (Todo model)
+
+The API app keeps schema and migrations under **`apps/api/prisma/`**. Prisma CLI is invoked from the **repository root** with an explicit config path (Prisma ORM 7).
+
+```bash
+docker compose up -d
+npx prisma migrate dev --config=apps/api/prisma.config.ts
+npx prisma generate --config=apps/api/prisma.config.ts
+```
+
+`npx nx build api` runs **`prisma generate`** first so `@prisma/client` types exist. REST paths, JSON envelopes, and Zod rules are documented in [**`apps/api/README.md`**](./apps/api/README.md).
 
 ## Common Nx commands
 

@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CR: story 1.1 approved → done)
+# last_updated: 2026-04-28 (DS: story 1.2 implementation)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -33,7 +33,7 @@ story_location: "{project-root}/_bmad-output/implementation-artifacts"
 development_status:
   epic-1: in-progress
   1-1-initialize-full-stack-project-structure: done
-  1-2-define-todo-domain-contract: backlog
+  1-2-define-todo-domain-contract: review
   1-3-basic-app-health-and-error-conventions: backlog
   epic-1-retrospective: optional
 

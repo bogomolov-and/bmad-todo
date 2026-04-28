@@ -4,7 +4,20 @@
   "sourceRoot": "apps/api/src",
   "projectType": "application",
   "targets": {
+    "prisma-generate": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{workspaceRoot}/apps/api/prisma/schema.prisma",
+        "{workspaceRoot}/apps/api/prisma.config.ts"
+      ],
+      "options": {
+        "cwd": "{workspaceRoot}",
+        "command": "npx prisma generate --config=apps/api/prisma.config.ts"
+      }
+    },
     "build": {
+      "dependsOn": ["prisma-generate"],
       "executor": "@nx/esbuild:esbuild",
       "outputs": [
         "{options.outputPath}"
