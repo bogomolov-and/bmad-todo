@@ -1,0 +1,65 @@
+# nf-todo
+
+Nx monorepo for the Todo MVP: **`apps/web`** (React, Vite, MUI, Vitest, Playwright) and **`apps/api`** (Fastify, Vitest). PostgreSQL runs locally via Docker Compose.
+
+## Prerequisites
+
+- **Node.js 24** (see [`.nvmrc`](./.nvmrc); use `nvm use` or your version manager)
+- **npm** (workspace package manager)
+- **Docker** (for PostgreSQL)
+
+## Planning artifacts (source of truth)
+
+- [PRD](./_bmad-output/planning-artifacts/todo-app-prd.md)
+- [Epics & stories](./_bmad-output/planning-artifacts/todo-app-epics-and-stories.md)
+- [Architecture](./_bmad-output/planning-artifacts/architecture.md)
+
+## Install
+
+```bash
+npm ci
+```
+
+For **Playwright** (first time on a machine):
+
+```bash
+npx playwright install chromium
+```
+
+## Database (Docker Compose)
+
+```bash
+docker compose up -d
+```
+
+Copy [`.env.example`](./.env.example) to `.env` and adjust if needed. Default `DATABASE_URL` matches the Compose service in [`docker-compose.yml`](./docker-compose.yml).
+
+> **Story 1.2** adds the Prisma `Todo` model, first migration, and API contract. Until then, the API runs without a database dependency for local smoke.
+
+## Common Nx commands
+
+| Command | Description |
+|---------|-------------|
+| `npx nx serve web` | Vite dev server (default port **4200**) |
+| `npx nx serve api` | Fastify API (build + run; default port **3000**) |
+| `npx nx test web` | Vitest (web, jsdom) |
+| `npx nx test api` | Vitest (api, node) |
+| `npx nx run web:test --coverage` | Web tests with **v8** coverage |
+| `npx nx run api:test --coverage` | API tests with **v8** coverage |
+| `npx nx run web-e2e:e2e` | Playwright E2E for `web` (add `-- --project=chromium` to limit browsers) |
+| `npx nx build web` | Production build for SPA |
+| `npx nx build api` | Production build for API |
+| `npx nx graph` | Project graph |
+
+## Implementation tracking
+
+- Sprint: [`_bmad-output/implementation-artifacts/sprint-status.yaml`](./_bmad-output/implementation-artifacts/sprint-status.yaml)
+- AI integration log: [`_bmad-output/implementation-artifacts/ai-integration-log.md`](./_bmad-output/implementation-artifacts/ai-integration-log.md)
+
+## Conventional Commits
+
+Use `type(scope): subject` (e.g. `feat(web): …`, `chore(repo): …`). See `architecture.md` → Git Workflow Patterns.
+
+## Layout note (vs architecture diagram)
+
+This repo was bootstrapped with **`nx init`** on an existing tree, then **`nx g @nx/react:application`** / **`nx g @nx/node:application`** so applications live under **`apps/web`** and **`apps/api`** (E2E: **`apps/web-e2e`**). Behavior matches the architecture; paths differ only if the doc shows `web-e2e` at repo root.

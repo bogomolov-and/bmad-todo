@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+
+# Nx
+.nx/cache
+.nx/workspace-data
+
+# Build / test output
+dist
+coverage
+tmp
+
+# Env (secrets)
+.env
+.env.local
+.env.*.local
+
+# Vite / Vitest temp
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+
+# OS / IDE
+.DS_Store
+*.log
+
+# Playwright
+**/test-results
+**/playwright-report
+**/blob-report
+**/playwright/.cache

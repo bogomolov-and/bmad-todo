@@ -1,0 +1,62 @@
+# generated: 2026-04-28
+# last_updated: 2026-04-28 (CS: story 1.1 created)
+# project: nf-todo
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+#
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in story_location
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+generated: "2026-04-28"
+last_updated: "2026-04-28"
+project: nf-todo
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-initialize-full-stack-project-structure: review
+  1-2-define-todo-domain-contract: backlog
+  1-3-basic-app-health-and-error-conventions: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-implement-list-todos-endpoint: backlog
+  2-2-implement-create-todo-endpoint: backlog
+  2-3-implement-update-completion-endpoint: backlog
+  2-4-implement-delete-todo-endpoint: backlog
+  2-5-ensure-persistence-durability-across-sessions: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-build-todo-list-view-with-empty-and-loading-states: backlog
+  3-2-build-add-todo-interaction: backlog
+  3-3-build-completion-toggle-interaction: backlog
+  3-4-build-delete-todo-interaction: backlog
+  3-5-accessibility-baseline-for-todo-flows: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-end-to-end-error-state-coverage: backlog
+  4-2-validate-performance-and-responsiveness-baseline: backlog
+  4-4-ci-coverage-and-e2e-baseline: backlog
+  4-5-deploy-and-infrastructure-baseline-gcp: backlog
+  4-3-mvp-acceptance-and-release-readiness-check: backlog
+  epic-4-retrospective: optional
