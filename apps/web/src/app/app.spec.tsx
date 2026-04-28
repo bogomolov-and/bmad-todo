@@ -71,6 +71,24 @@ describe('App', () => {
               headers: { 'Content-Type': 'application/json' },
             });
           }
+          if (method === 'DELETE') {
+            const idMatch = /\/api\/todos\/([^/?#]+)/.exec(url);
+            const id = idMatch?.[1];
+            const idx = todos.findIndex((t) => t.id === id);
+            if (idx < 0) {
+              return new Response(
+                JSON.stringify({
+                  error: { code: 'NOT_FOUND', message: 'Todo not found' },
+                }),
+                { status: 404, headers: { 'Content-Type': 'application/json' } },
+              );
+            }
+            todos.splice(idx, 1);
+            return new Response(JSON.stringify({ data: null }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
           return new Response(JSON.stringify({ data: [...todos] }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },

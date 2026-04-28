@@ -98,3 +98,22 @@ export async function apiPatchJson<T>(
   ensureSuccessEnvelope(json);
   return json as ApiSuccess<T>;
 }
+
+/**
+ * DELETE from the API. Typical **200** with `{ "data": null }` for todo removal.
+ * Non-OK responses throw {@link ApiError} from the error envelope.
+ */
+export async function apiDeleteJson<T = null>(
+  path: string,
+): Promise<ApiSuccess<T>> {
+  const url = joinUrl(path);
+  const res = await fetch(url, { method: 'DELETE' });
+  const json = await parseResponseJson(res);
+
+  if (!res.ok) {
+    throw parseApiErrorBody(json);
+  }
+
+  ensureSuccessEnvelope(json);
+  return json as ApiSuccess<T>;
+}

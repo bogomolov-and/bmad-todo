@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api-error';
-import { apiGetJson, apiPatchJson, apiPostJson } from './http';
+import { apiDeleteJson, apiGetJson, apiPatchJson, apiPostJson } from './http';
 
 describe('apiGetJson', () => {
   afterEach(() => {
@@ -147,6 +147,48 @@ describe('apiPatchJson', () => {
       apiPatchJson('/api/todos/550e8400-e29b-41d4-a716-446655440099', {
         completed: true,
       }),
+    ).rejects.toMatchObject({
+      name: 'ApiError',
+      code: 'NOT_FOUND',
+      message: 'Todo not found',
+    });
+  });
+});
+
+describe('apiDeleteJson', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('returns parsed success envelope for 200 with data null', async () => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ data: null }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    ) as unknown as typeof fetch;
+
+    const out = await apiDeleteJson('/api/todos/550e8400-e29b-41d4-a716-446655440001');
+    expect(out.data).toBeNull();
+  });
+
+  it('throws ApiError on 404 error envelope', async () => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: { code: 'NOT_FOUND', message: 'Todo not found' },
+          }),
+          { status: 404, headers: { 'Content-Type': 'application/json' } },
+        ),
+    ) as unknown as typeof fetch;
+
+    await expect(
+      apiDeleteJson('/api/todos/550e8400-e29b-41d4-a716-446655440099'),
     ).rejects.toMatchObject({
       name: 'ApiError',
       code: 'NOT_FOUND',

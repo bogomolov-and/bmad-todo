@@ -1,6 +1,6 @@
 # Story 3.4: Build Delete Todo Interaction
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -24,17 +24,17 @@ so that **my list stays focused**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — `apiDeleteJson`** (AC: 2, 4, 8)
-  - [ ] Implement **`apiDeleteJson`** in **`http.ts`**; **`http.spec.ts`**: **200** **`{ data: null }`** and error case (**404** or **400**).
-- [ ] **AC2 — `useDeleteTodo`** (AC: 2–3, 5, 6)
-  - [ ] New hook under **`features/todos/`**; **`invalidateQueries`** on **`todoQueryKeys.list()`**; **`retry: false`**.
-- [ ] **AC3 — Row UI + wiring** (AC: 1, 3, 6–7)
-  - [ ] Extend **`TodoListItem`** (or split subcomponents) to render delete control with accessible name; wire **`useDeleteTodo`** from **`TodoListScreen`**; pass combined **`disabled`** flags so **patch** and **delete** do not overlap in flight.
-  - [ ] Row-level delete error **`Alert`** keyed to **`remove.variables?.id`**.
-- [ ] **AC4 — Integration tests** (AC: 8)
-  - [ ] New **`*.spec.tsx`** (e.g. **`todo-delete.spec.tsx`**) and/or extend existing todo specs; update **`app.spec.tsx`** **`fetch`** stub for **`DELETE`** if appropriate.
-- [ ] **AC5 — Verification** (AC: 9)
-  - [ ] Run **`nx test web`** and **`nx test api`**.
+- [x] **AC1 — `apiDeleteJson`** (AC: 2, 4, 8)
+  - [x] Implement **`apiDeleteJson`** in **`http.ts`**; **`http.spec.ts`**: **200** **`{ data: null }`** and error case (**404** or **400**).
+- [x] **AC2 — `useDeleteTodo`** (AC: 2–3, 5, 6)
+  - [x] New hook under **`features/todos/`**; **`invalidateQueries`** on **`todoQueryKeys.list()`**; **`retry: false`**.
+- [x] **AC3 — Row UI + wiring** (AC: 1, 3, 6–7)
+  - [x] Extend **`TodoListItem`** (or split subcomponents) to render delete control with accessible name; wire **`useDeleteTodo`** from **`TodoListScreen`**; pass combined **`disabled`** flags so **patch** and **delete** do not overlap in flight.
+  - [x] Row-level delete error **`Alert`** keyed to **`remove.variables?.id`**.
+- [x] **AC4 — Integration tests** (AC: 8)
+  - [x] New **`*.spec.tsx`** (e.g. **`todo-delete.spec.tsx`**) and/or extend existing todo specs; update **`app.spec.tsx`** **`fetch`** stub for **`DELETE`** if appropriate.
+- [x] **AC5 — Verification** (AC: 9)
+  - [x] Run **`nx test web`** and **`nx test api`**.
 
 ## Dev Notes
 
@@ -88,13 +88,29 @@ so that **my list stays focused**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **`apiDeleteJson`** in **`http.ts`**; **`http.spec.ts`**: **200** **`data: null`** + **404** DELETE.
+- **`use-delete-todo`**: **`useMutation`**, **`apiDeleteJson`**, **`invalidateQueries`** on **`todoQueryKeys.list()`**.
+- **`TodoListItem`**: **`IconButton`** + **`DeleteIcon`** with **`aria-label`**; **`Box`** flex row in **`secondaryAction`** (avoids **`Stack`** leaking **`alignItems`** into **`ListItem`** DOM); separate **`Alert`**s for patch vs delete errors; **`remove.reset()`** on delete click after error.
+- **`TodoListScreen`**: **`completionDisabled` / `deleteDisabled`** = **`patch.isPending || remove.isPending`**.
+- **`todo-delete.spec.tsx`**: DELETE removes row + **404** message; **`app.spec.tsx`** **`DELETE`** mock.
+
 ### File List
+
+- `apps/web/src/api/http.ts`
+- `apps/web/src/api/http.spec.ts`
+- `apps/web/src/features/todos/use-delete-todo.ts`
+- `apps/web/src/features/todos/todo-list-item.tsx`
+- `apps/web/src/features/todos/todo-list-screen.tsx`
+- `apps/web/src/features/todos/todo-delete.spec.tsx`
+- `apps/web/src/app/app.spec.tsx`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/3-4-build-delete-todo-interaction.md`
 
 ## Project context reference
 
@@ -102,8 +118,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Ultimate context engine analysis completed; run **`[DS]`** / **`dev-story`** on this file, then **`[CR]`**.
+**review** — Dev-story complete; run **`[CR]`** before **`done`**.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **3.4** delete interaction pack.
+- **2026-04-28:** Dev-story — **`apiDeleteJson`**, **`useDeleteTodo`**, row delete + dual-mutation disable + tests (**Story 3.4**).
