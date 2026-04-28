@@ -1,6 +1,6 @@
 # Story 1.3: Basic App Health and Error Conventions
 
-Status: review
+Status: done
 
 <!-- Ultimate context engine analysis completed — comprehensive developer guide for Story 1.3 -->
 
@@ -130,9 +130,19 @@ Composer (Cursor agent)
 - `apps/api/src/app/routes/api/health.ts`
 - `apps/api/src/app/app.spec.ts`
 - `apps/web/src/main.tsx`, `apps/web/src/app/app.tsx`, `apps/web/src/app/app.spec.tsx`
-- `apps/web/src/api/api-error.ts`, `http.ts`, `use-api-health.ts`, `api-error.spec.ts`
+- `apps/web/src/api/api-error.ts`, `http.ts`, `http.spec.ts`, `use-api-health.ts`, `api-error.spec.ts`
 - `apps/api/README.md`, `README.md`, `.env.example`
 - `package.json`, `package-lock.json` — `@tanstack/react-query`, `@fastify/cors`; removed `@fastify/autoload`
+
+### Review Findings
+
+Code review (`CR`, 2026-04-28) — Blind Hunter + Edge Case Hunter + Acceptance Auditor.
+
+- [x] [Review][Patch] **`apiGetJson`** must reject **200** responses that are not valid `{ data }` JSON — `apps/web/src/api/http.ts` (fixed: throw **`ApiError` `INVALID_RESPONSE`**; tests in `http.spec.ts`).
+
+- [x] [Review][Defer] **4xx `error.message`** is passed through from `err.message` on the API; some libraries could surface verbose text on **400**. Defer tightening to per-route mappers in **Epic 2** when Zod/validation errors are standardized.
+
+**Dismissed:** Dropping **`@fastify/autoload`** is an intentional tradeoff (documented in Dev Agent Record); reintroduce with a Vitest-safe strategy if route count warrants it.
 
 ---
 

@@ -1,4 +1,4 @@
-import { parseApiErrorBody } from './api-error';
+import { ApiError, parseApiErrorBody } from './api-error';
 
 function apiBaseUrl(): string {
   const base = import.meta.env['VITE_API_URL'];
@@ -29,6 +29,17 @@ export async function apiGetJson<T>(path: string): Promise<ApiSuccess<T>> {
 
   if (!res.ok) {
     throw parseApiErrorBody(json);
+  }
+
+  if (
+    json === null ||
+    typeof json !== 'object' ||
+    !('data' in (json as object))
+  ) {
+    throw new ApiError({
+      code: 'INVALID_RESPONSE',
+      message: 'The server returned an unexpected response',
+    });
   }
 
   return json as ApiSuccess<T>;
