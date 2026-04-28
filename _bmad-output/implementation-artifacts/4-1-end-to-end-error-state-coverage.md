@@ -1,6 +1,6 @@
 # Story 4.1: End-to-End Error State Coverage
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -107,6 +107,10 @@ _(none)_
 - **Tests:** list GET fail → Retry → list; POST fail → Try again → success; PATCH fail → second toggle succeeds.
 - **Verification:** **`nx run web:lint`**, **`nx test web`**, **`nx test api`** all green.
 
+### Code review record
+
+- **2026-04-28:** **[CR]** Adversarial review (Blind Hunter, Edge Case Hunter, Acceptance Auditor). Triage: **0** patch, **0** defer, **0** decision-needed; dismissed noise only. Sprint **`4-1` → `done`**.
+
 ### File List
 
 - `apps/web/src/features/todos/todo-list-screen.tsx`
@@ -125,9 +129,10 @@ _(none)_
 
 ## Story completion status
 
-**review** — Implementation complete; run **`[CR]`** for adversarial review, then mark **done** after merge.
+**done** — **`[CR]`** complete (clean review).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.1** error-state coverage pack.
 - **2026-04-28:** Dev-story (**DS**) — list retry, create try-again, health **`Alert`**, RTL specs, README manual QA note; sprint **`4-1` → `review`**.
+- **2026-04-28:** Code review (**CR**) — approve; sprint **`4-1` → `done`**.
