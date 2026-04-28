@@ -57,6 +57,7 @@ npx prisma generate --config=apps/api/prisma.config.ts
 | `npx nx serve web` | Vite dev server (default port **4200**) |
 | `npx nx serve api` | Fastify API (build + run; default port **3000**) |
 | `npx nx test web` | Vitest (web, jsdom) |
+| `npx nx run web:lint` | ESLint + **jsx-a11y** for **`apps/web`** |
 | `npx nx test api` | Vitest (api, node) |
 | `npx nx run web:test --coverage` | Web tests with **v8** coverage |
 | `npx nx run api:test --coverage` | API tests with **v8** coverage |
@@ -64,6 +65,15 @@ npx prisma generate --config=apps/api/prisma.config.ts
 | `npx nx build web` | Production build for SPA |
 | `npx nx build api` | Production build for API |
 | `npx nx graph` | Project graph |
+
+## Accessibility smoke (release)
+
+Manual checks before release (see `architecture.md` → **Accessibility**):
+
+1. **Keyboard only:** Tab through **New todo** → **Add** → list (**Delete** then completion **checkbox** per row) → complete add / toggle / delete flows; trigger a failing request and recover (e.g. retry after error).
+2. **Screen reader:** One pass with **VoiceOver** (macOS) or **NVDA** (Windows) on the same path.
+
+Automated: **`vitest-axe`** on the todo shell (`nx test web`), **`eslint-plugin-jsx-a11y`** (`nx run web:lint`). **E2E axe** (`@axe-core/playwright`) is deferred to **Story 4.4** when the Playwright baseline is enforced in CI.
 
 ## Implementation tracking
 

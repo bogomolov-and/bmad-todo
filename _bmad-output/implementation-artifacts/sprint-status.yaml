@@ -1,5 +1,5 @@
 # generated: 2026-04-28
-# last_updated: 2026-04-28 (CS: story 3-5 backlog → ready-for-dev)
+# last_updated: 2026-04-28 (DS: story 3-5 ready-for-dev → review)
 # project: nf-todo
 # project_key: NOKEY
 # tracking_system: file-system
@@ -50,7 +50,7 @@ development_status:
   3-2-build-add-todo-interaction: done
   3-3-build-completion-toggle-interaction: done
   3-4-build-delete-todo-interaction: done
-  3-5-accessibility-baseline-for-todo-flows: ready-for-dev
+  3-5-accessibility-baseline-for-todo-flows: review
   epic-3-retrospective: optional
 
   epic-4: backlog

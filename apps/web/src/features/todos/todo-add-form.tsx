@@ -69,6 +69,10 @@ export function TodoAddForm() {
           maxRows={3}
           slotProps={{
             htmlInput: { maxLength: TODO_DESCRIPTION_MAX_LENGTH },
+            formHelperText:
+              serverError && showError
+                ? { role: 'alert' as const }
+                : undefined,
           }}
           error={showError}
           helperText={displayHelper}

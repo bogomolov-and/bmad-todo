@@ -1,6 +1,6 @@
 # Story 3.5: Accessibility Baseline for Todo Flows
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -32,18 +32,18 @@ so that **the app is usable without a mouse alone**.
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Keyboard / semantics audit** (AC: 1–2, 3)
-  - [ ] Manually verify (or script via RTL where feasible) tab order and roles on **`TodoAddForm`**, **`TodoListScreen`**, **`TodoListItem`**; fix issues (e.g. missing **`id`/`htmlFor`**, wrong heading levels, **`ListSubheader`** if used).
-- [ ] **AC2 — Async / live regions** (AC: 3)
-  - [ ] Audit loading + list/form/row errors; align with architecture; avoid redundant **`aria-live`** noise.
-- [ ] **AC3 — ESLint + jsx-a11y** (AC: 4, 8)
-  - [ ] Add ESLint flat config for **`apps/web`**; **`eslint-plugin-jsx-a11y`**; Nx **`lint`** target for **`web`**; fix violations or document narrow eslint-disable with rationale.
-- [ ] **AC4 — Vitest axe** (AC: 5, 8)
-  - [ ] Install **`vitest-axe`** and/or **`@axe-core/react`** + **`axe-core`**; add **`*.spec.tsx`** (e.g. **`todo-a11y.spec.tsx`**) mounting todo UI with data; assert no violations (or scoped `toHaveNoViolations` with excludes documented).
-- [ ] **AC5 — Documentation** (AC: 6–7)
-  - [ ] README accessibility smoke subsection; Playwright axe deferral note if applicable.
-- [ ] **AC6 — Verification** (AC: 8–9)
-  - [ ] Run **`nx test web`**, **`nx test api`**, **`nx run web:lint`** (or **`nx lint web`**).
+- [x] **AC1 — Keyboard / semantics audit** (AC: 1–2, 3)
+  - [x] Manually verify (or script via RTL where feasible) tab order and roles on **`TodoAddForm`**, **`TodoListScreen`**, **`TodoListItem`**; fix issues (e.g. missing **`id`/`htmlFor`**, wrong heading levels, **`ListSubheader`** if used).
+- [x] **AC2 — Async / live regions** (AC: 3)
+  - [x] Audit loading + list/form/row errors; align with architecture; avoid redundant **`aria-live`** noise.
+- [x] **AC3 — ESLint + jsx-a11y** (AC: 4, 8)
+  - [x] Add ESLint flat config for **`apps/web`**; **`eslint-plugin-jsx-a11y`**; Nx **`lint`** target for **`web`**; fix violations or document narrow eslint-disable with rationale.
+- [x] **AC4 — Vitest axe** (AC: 5, 8)
+  - [x] Install **`vitest-axe`** and/or **`@axe-core/react`** + **`axe-core`**; add **`*.spec.tsx`** (e.g. **`todo-a11y.spec.tsx`**) mounting todo UI with data; assert no violations (or scoped `toHaveNoViolations` with excludes documented).
+- [x] **AC5 — Documentation** (AC: 6–7)
+  - [x] README accessibility smoke subsection; Playwright axe deferral note if applicable.
+- [x] **AC6 — Verification** (AC: 8–9)
+  - [x] Run **`nx test web`**, **`nx test api`**, **`nx run web:lint`** (or **`nx lint web`**).
 
 ## Dev Notes
 
@@ -72,11 +72,11 @@ so that **the app is usable without a mouse alone**.
 
 ### Suggested file touch list
 
-- `apps/web/eslint.config.mjs` (or `.cjs`) — **NEW**
+- `apps/web/eslint.config.mjs` (or `.cjs`) — **UPDATE**
 - `apps/web/project.json` — **UPDATE** (lint target if not inferred)
 - `package.json` / `package-lock.json` — **UPDATE** (devDependencies)
 - `apps/web/src/**/*.tsx` — **UPDATE** (fixes for a11y / lint)
-- `apps/web/src/features/todos/todo-a11y.spec.tsx` — **NEW** (name flexible)
+- `apps/web/src/features/todos/todo-a11y.spec.tsx` — **UPDATE** (name flexible)
 - `README.md` — **UPDATE** (manual smoke subsection)
 - `_bmad-output/implementation-artifacts/sprint-status.yaml` — **UPDATE** (DS agent)
 
@@ -92,13 +92,33 @@ so that **the app is usable without a mouse alone**.
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor agent)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- **Tab order (keyboard):** Within each row, DOM order in **`secondaryAction`** is **Delete** (`IconButton`) then **completion** (`Checkbox`); above the list, **`TodoAddForm`** is **TextField** (“New todo”) then **Add** (`type="submit"`). **`List`** is **`ul`** with **`aria-label="Todo list"`**; **`ListItem`** is **`li`**. MUI default focus rings retained.
+- **`eslint.config.mjs`:** **`@eslint/js`**, **`typescript-eslint`**, **`eslint-plugin-react-hooks`**, **`eslint-plugin-jsx-a11y`** **`flatConfigs.recommended`**; **`jsx-a11y/anchor-is-valid`** → **warn** (MUI / SPA). **`nx run web:lint`** via **`@nx/eslint:lint`** in **`project.json`**.
+- **`vitest-setup.ts`** + **`expect.extend(vitest-axe/matchers)`**; **`todo-a11y.spec.tsx`**: axe on mounted **`TodoListScreen`** with todos; **`color-contrast`** disabled in axe options (jsdom + comment references WCAG **1.4.3** + README manual smoke).
+- **`TodoAddForm`:** **`slotProps.formHelperText.role="alert"`** when **`serverError`** is shown (API failures announced; client-only validation unchanged).
+- **README:** **Accessibility smoke (release)** + **`nx run web:lint`** in commands table; **E2E axe** deferred to **Story 4.4**.
+
 ### File List
+
+- `apps/web/eslint.config.mjs`
+- `apps/web/project.json`
+- `apps/web/vite.config.mts`
+- `apps/web/tsconfig.spec.json`
+- `apps/web/src/vitest-setup.ts`
+- `apps/web/src/features/todos/todo-a11y.spec.tsx`
+- `apps/web/src/features/todos/todo-add-form.tsx`
+- `package.json`
+- `package-lock.json`
+- `README.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/3-5-accessibility-baseline-for-todo-flows.md`
+- `_bmad-output/implementation-artifacts/ai-integration-log.md`
 
 ## Project context reference
 
@@ -106,8 +126,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Create-story complete; run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+**review** — Dev-story complete; run **`[CR]`** before **`done`**.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **3.5** accessibility baseline pack.
+- **2026-04-28:** Dev-story — ESLint + **jsx-a11y**, **vitest-axe**, README smoke, form **`role="alert"`** on API errors (**Story 3.5**).
