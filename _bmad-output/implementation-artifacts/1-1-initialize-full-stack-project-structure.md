@@ -1,6 +1,6 @@
 # Story 1.1: Initialize Full-Stack Project Structure
 
-Status: review
+Status: done
 
 ## Story
 
@@ -107,6 +107,17 @@ Composer (Cursor) — DS / `bmad-dev-story` automation
 - Monorepo uses **`nx init`** on brownfield repo, then **`@nx/react:application`** / **`@nx/node:application`** with **`--directory=apps/api`**. Web was generated at repo root then moved to **`apps/web`** (and **`apps/web-e2e`**) to match architecture layout.
 - **Prisma** not initialized in this story (per scope boundary → Story **1.2**).
 - E2E target name is **`web-e2e`** (not `web`); command: `npx nx run web-e2e:e2e -- --project=chromium`.
+
+### Code review (CR)
+
+**Baseline:** `fc970db` → **`d10d1f5`** (`feat(repo): complete story 1.1…`).
+
+| Layer | Result |
+|--------|--------|
+| **Acceptance** | All story ACs satisfied: Nx + `apps/web` / `apps/api`, Vitest both apps, Playwright E2E project, Compose + `.env.example`, README + `.nvmrc`, implementation tracking updates, Conventional Commit on merge. |
+| **Blind Hunter** | No stray secrets in repo; `.env` gitignored. Compose uses fixed dev credentials — acceptable for **local-only**; call out in README if ever reused beyond dev laptops. |
+| **Edge cases** | `apps/api/src/main.ts` mixes `console.log` with Fastify `logger` — cosmetic; optional follow-up use `server.log` only. `npm audit` reports moderate issues in transitive deps — defer hardening to Epic 4 / dependabot. |
+| **Verdict** | **Approved** — no changes required to merge; story marked **done**. |
 
 ### File List
 
