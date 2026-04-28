@@ -1,6 +1,6 @@
 # Story 4.3: MVP Acceptance and Release Readiness Check
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -37,24 +37,24 @@ so that **we can confidently call the Todo MVP complete and release without hidd
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — Canonical readiness document** (AC: 1, 2, 3, 4, 5, 7)
-  - [ ] Add **`_bmad-output/implementation-artifacts/mvp-release-readiness.md`** (name exact) as the **single canonical** checklist: title, date, owner optional, sections below.
-  - [ ] **§ FR traceability:** Table **FR-1 … FR-6** → **story key(s)** (use epics **Traceability Snapshot** as starting truth; adjust if implementation used different story splits—justify in footnote if so).
-- [ ] **AC2 — Architecture compliance matrix** (AC: 2, 7)
-  - [ ] In the same doc, a **matrix or checklist**: requirement (quoted short) → **Status** (Met / Deferred) → **Evidence** (path, workflow, or “see README §x”).
-  - [ ] Include **coverage** (threshold / coverage config: **`apps/web/vite.config.mts`** (Vitest section), **`apps/api/vitest.config.mts`**), **E2E + axe** (**`apps/web-e2e`**, **`.github/workflows/ci.yml`**), **CORS / env** pointers (**`.env.example`**, **`apps/api/README.md`**).
-  - [ ] **Deploy:** Summarize **Story 4.5** deliverables (`infra/terraform`, `deploy.yml`, Dockerfile, Secret Manager / OIDC docs)—**do not paste secrets**.
-  - [ ] If anything is **Deferred**, add **rationale** (e.g. “org has no GCP yet”—only if true; otherwise mark **Met**).
-- [ ] **AC3 — Non-goals** (AC: 3)
-  - [ ] Subsection **Non-goals (PRD §4):** mirror each PRD bullet with **Not implemented** / **Partial** (should be none for MVP) / **Post-MVP note**.
-- [ ] **AC4 — Demo script** (AC: 4)
-  - [ ] Subsection **Demo script (no onboarding):** numbered steps, local or staging URLs as placeholders, include **persistence** (refresh) and **error recovery** path.
-- [ ] **AC5 — Known issues & post-MVP** (AC: 5)
-  - [ ] Subsections **Known issues** and **Post-MVP backlog**; keep honest (lint debt, open PRD questions, etc.).
-- [ ] **AC6 — README link** (AC: 6)
-  - [ ] Update root **`README.md`** with a short **MVP release readiness** pointer to **`mvp-release-readiness.md`** (path relative from repo root).
-- [ ] **AC7 — PRD open questions (optional closure)** (AC: 2, 5)
-  - [ ] In **`mvp-release-readiness.md`**, add a small **“PRD §13 open questions”** subsection: for each open question, either **state the product decision** implied by current behavior (with code/test pointer) or **defer** to post-MVP with one line (no scope creep—documentation only).
+- [x] **AC1 — Canonical readiness document** (AC: 1, 2, 3, 4, 5, 7)
+  - [x] Add **`_bmad-output/implementation-artifacts/mvp-release-readiness.md`** (name exact) as the **single canonical** checklist: title, date, owner optional, sections below.
+  - [x] **§ FR traceability:** Table **FR-1 … FR-6** → **story key(s)** (use epics **Traceability Snapshot** as starting truth; adjust if implementation used different story splits—justify in footnote if so).
+- [x] **AC2 — Architecture compliance matrix** (AC: 2, 7)
+  - [x] In the same doc, a **matrix or checklist**: requirement (quoted short) → **Status** (Met / Deferred) → **Evidence** (path, workflow, or “see README §x”).
+  - [x] Include **coverage** (threshold / coverage config: **`apps/web/vite.config.mts`** (Vitest section), **`apps/api/vitest.config.mts`**), **E2E + axe** (**`apps/web-e2e`**, **`.github/workflows/ci.yml`**), **CORS / env** pointers (**`.env.example`**, **`apps/api/README.md`**).
+  - [x] **Deploy:** Summarize **Story 4.5** deliverables (`infra/terraform`, `deploy.yml`, Dockerfile, Secret Manager / OIDC docs)—**do not paste secrets**.
+  - [x] If anything is **Deferred**, add **rationale** (e.g. “org has no GCP yet”—only if true; otherwise mark **Met**).
+- [x] **AC3 — Non-goals** (AC: 3)
+  - [x] Subsection **Non-goals (PRD §4):** mirror each PRD bullet with **Not implemented** / **Partial** (should be none for MVP) / **Post-MVP note**.
+- [x] **AC4 — Demo script** (AC: 4)
+  - [x] Subsection **Demo script (no onboarding):** numbered steps, local or staging URLs as placeholders, include **persistence** (refresh) and **error recovery** path.
+- [x] **AC5 — Known issues & post-MVP** (AC: 5)
+  - [x] Subsections **Known issues** and **Post-MVP backlog**; keep honest (lint debt, open PRD questions, etc.).
+- [x] **AC6 — README link** (AC: 6)
+  - [x] Update root **`README.md`** with a short **MVP release readiness** pointer to **`mvp-release-readiness.md`** (path relative from repo root).
+- [x] **AC7 — PRD open questions (optional closure)** (AC: 2, 5)
+  - [x] In **`mvp-release-readiness.md`**, add a small **“PRD §13 open questions”** subsection: for each open question, either **state the product decision** implied by current behavior (with code/test pointer) or **defer** to post-MVP with one line (no scope creep—documentation only).
 
 ## Dev Notes
 
@@ -113,13 +113,23 @@ so that **we can confidently call the Todo MVP complete and release without hidd
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (DS / Story 4.3)
 
 ### Debug Log References
 
 ### Completion Notes List
 
+- Added **`mvp-release-readiness.md`** with FR table, architecture matrix, non-goals, demo script, known issues, post-MVP, PRD §13 decisions, deploy summary, verification commands + outcomes.
+- README **MVP release readiness** section links to canonical doc.
+- Local verification: `nx web:lint`, `web:test` + `api:test` with coverage (`DATABASE_URL` + `CI`), `run-many build`; **`terraform fmt -check`** via Docker. E2E not re-run locally; CI is canonical gate.
+
 ### File List
+
+- `_bmad-output/implementation-artifacts/mvp-release-readiness.md` (new)
+- `README.md` (updated)
+- `_bmad-output/implementation-artifacts/4-3-mvp-acceptance-and-release-readiness-check.md` (updated)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` (updated)
+- `_bmad-output/implementation-artifacts/ai-integration-log.md` (updated)
 
 ## Project context reference
 
@@ -127,8 +137,9 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+**review** — Run **`[CR]`**; after approval set **`4-3` → `done`** and optionally **`epic-4` → `done`** when the team signs off on the readiness doc.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **4.3** MVP acceptance / release readiness pack; sprint **`4-3` → `ready-for-dev`**.
+- **2026-04-28:** DS — Implemented **`mvp-release-readiness.md`**, README link, verification runs documented; sprint **`4-3` → `review`**.

@@ -125,6 +125,10 @@ Manual checks before release (see `architecture.md` → **Performance** / **Cros
 
 - **API down / wrong base URL:** Stop **`npx nx serve api`** while **`web`** is running, or set **`VITE_API_URL`** in **`apps/web/.env`** to a host that is not serving the API (then restart **`nx serve web`**). Expect a non-blocking health warning when **`/api/health`** fails, list load error with **Retry** on the todo screen, and create/toggle/delete errors with **Try again** or a second action after the API is back.
 
+## MVP release readiness
+
+Before calling the Todo **MVP complete**, use the canonical checklist: [`mvp-release-readiness.md`](./_bmad-output/implementation-artifacts/mvp-release-readiness.md) (PRD FR traceability, `architecture.md` compliance matrix, non-goals, demo script, verification commands, known issues / post-MVP). It is maintained under **`_bmad-output/implementation-artifacts/`** per Story **4.3**.
+
 ## Implementation tracking
 
 - Sprint: [`_bmad-output/implementation-artifacts/sprint-status.yaml`](./_bmad-output/implementation-artifacts/sprint-status.yaml)
