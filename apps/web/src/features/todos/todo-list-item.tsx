@@ -65,11 +65,13 @@ export function TodoListItem({
 
   function handleToggle() {
     if (patch.isError) patch.reset();
+    if (remove.isError) remove.reset();
     patch.mutate({ id: todo.id, completed: !todo.completed });
   }
 
   function handleDelete() {
     if (remove.isError) remove.reset();
+    if (patch.isError) patch.reset();
     remove.mutate({ id: todo.id });
   }
 

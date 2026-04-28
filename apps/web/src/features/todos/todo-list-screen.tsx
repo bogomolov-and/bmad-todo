@@ -16,9 +16,8 @@ export function TodoListScreen() {
   const query = useTodosList();
   const patchCompletion = useUpdateTodoCompletion();
   const removeTodo = useDeleteTodo();
-  const completionDisabled =
+  const rowMutationsDisabled =
     patchCompletion.isPending || removeTodo.isPending;
-  const deleteDisabled = patchCompletion.isPending || removeTodo.isPending;
 
   let listSection: ReactNode = null;
   if (!query.isPending && !query.isError) {
@@ -56,8 +55,8 @@ export function TodoListScreen() {
               todo={todo}
               patch={patchCompletion}
               remove={removeTodo}
-              completionDisabled={completionDisabled}
-              deleteDisabled={deleteDisabled}
+              completionDisabled={rowMutationsDisabled}
+              deleteDisabled={rowMutationsDisabled}
             />
           ))}
         </List>

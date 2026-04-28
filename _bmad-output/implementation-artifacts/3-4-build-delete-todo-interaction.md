@@ -1,6 +1,6 @@
 # Story 3.4: Build Delete Todo Interaction
 
-Status: review
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -96,8 +96,8 @@ Composer (Cursor agent)
 
 - **`apiDeleteJson`** in **`http.ts`**; **`http.spec.ts`**: **200** **`data: null`** + **404** DELETE.
 - **`use-delete-todo`**: **`useMutation`**, **`apiDeleteJson`**, **`invalidateQueries`** on **`todoQueryKeys.list()`**.
-- **`TodoListItem`**: **`IconButton`** + **`DeleteIcon`** with **`aria-label`**; **`Box`** flex row in **`secondaryAction`** (avoids **`Stack`** leaking **`alignItems`** into **`ListItem`** DOM); separate **`Alert`**s for patch vs delete errors; **`remove.reset()`** on delete click after error.
-- **`TodoListScreen`**: **`completionDisabled` / `deleteDisabled`** = **`patch.isPending || remove.isPending`**.
+- **`TodoListItem`**: **`IconButton`** + **`DeleteIcon`** with **`aria-label`**; **`Box`** flex row in **`secondaryAction`** (avoids **`Stack`** leaking **`alignItems`** into **`ListItem`** DOM); separate **`Alert`**s for patch vs delete errors; reset stale sibling mutation before starting the other (**`remove.reset()`** in **`handleToggle`**, **`patch.reset()`** in **`handleDelete`**) so errors do not stack.
+- **`TodoListScreen`**: **`rowMutationsDisabled`** = **`patch.isPending || remove.isPending`**, passed as both **`completionDisabled`** and **`deleteDisabled`**.
 - **`todo-delete.spec.tsx`**: DELETE removes row + **404** message; **`app.spec.tsx`** **`DELETE`** mock.
 
 ### File List
@@ -118,9 +118,10 @@ Composer (Cursor agent)
 
 ## Story completion status
 
-**review** — Dev-story complete; run **`[CR]`** before **`done`**.
+**done** — Code review passed (**2026-04-28**).
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **3.4** delete interaction pack.
 - **2026-04-28:** Dev-story — **`apiDeleteJson`**, **`useDeleteTodo`**, row delete + dual-mutation disable + tests (**Story 3.4**).
+- **2026-04-28:** CR — Approve; cross-reset patch/remove when starting the other action; single **`rowMutationsDisabled`** in **`TodoListScreen`**; sprint **`3-4` → `done`**.
