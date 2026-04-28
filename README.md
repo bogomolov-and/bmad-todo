@@ -13,6 +13,7 @@ Nx monorepo for the Todo MVP: **`apps/web`** (React, Vite, MUI, Vitest, Playwrig
 - [PRD](./_bmad-output/planning-artifacts/todo-app-prd.md)
 - [Epics & stories](./_bmad-output/planning-artifacts/todo-app-epics-and-stories.md)
 - [Architecture](./_bmad-output/planning-artifacts/architecture.md)
+- [Architecture alignment (implementation vs `architecture.md`)](./_bmad-output/implementation-artifacts/architecture-alignment-summary.md)
 
 ## Install
 
@@ -25,6 +26,25 @@ For **Playwright** (first time on a machine):
 ```bash
 npx playwright install chromium
 ```
+
+## npm scripts (full stack & quality)
+
+Run from the **repository root** (after `npm ci`). Uses the same **Compose** `DATABASE_URL` as [`.env.example`](./.env.example) for **`test:coverage`** so API integration tests and **≥ 70%** thresholds match CI.
+
+| Script | Description |
+|--------|-------------|
+| `npm run db:up` | Start Postgres (`docker compose up -d`). |
+| `npm run db:down` | Stop Compose services (`docker compose down`). |
+| `npm run dev` | **Web + API** dev servers in parallel (`nx run-many` **serve** on **4200** + **3000**). Ensure DB is up if the API needs Postgres. |
+| `npm run dev:stack` | **`db:up`** then **`dev`** (one command for local full stack processes). |
+| `npm run build` | Production **`nx build`** for **`web`** and **`api`**. |
+| `npm run lint` | ESLint + **jsx-a11y** for **`web`** only (`api` has no Nx **`lint`** target yet — CI still invokes **`run-many`** for both; see [alignment doc](./_bmad-output/implementation-artifacts/architecture-alignment-summary.md)). |
+| `npm run test` | Vitest for **`web`** and **`api`** (no coverage thresholds on API unless `DATABASE_URL` / `CI` set — see `apps/api/vitest.config.mts`). |
+| `npm run test:web` / `npm run test:api` | Single-project tests. |
+| `npm run test:coverage` | **`web` + `api`** tests **with** coverage; sets **`DATABASE_URL`** + **`CI`** for API threshold behavior (aligns with CI). |
+| `npm run e2e` | Playwright **`web-e2e`** (Chromium). Requires API + production build of **`web`** with **`VITE_API_URL`** — see **Local E2E** under [**CI**](#ci-github-actions). |
+| `npm run check` | **`lint`** → **`test:coverage`** → **`build`** (local “green bar” before push). |
+| `npm run prisma:generate` / `npm run prisma:migrate` | Prisma CLI with **`apps/api/prisma.config.ts`** (DB must be reachable for migrate). |
 
 ## Database (Docker Compose)
 
