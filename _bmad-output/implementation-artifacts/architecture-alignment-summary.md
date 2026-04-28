@@ -41,7 +41,7 @@
 | Image build, push, migrate, Cloud Run | CI/CD, IaC | **Met** (Story 4.5; `deploy.yml`, `infra/terraform`) |
 | Fastify logging to stdout | Observability | **Met** |
 | Conventional Commits | Git workflow | **Met** (team practice + README) |
-| **ESLint `lint` target on `api`** | CI runs `lint` for affected apps | **Partial** — only **`web`** defines **`lint`** in `project.json`; **`api`** is skipped. Root **`npm run lint`** runs **`web`** only to avoid silent no-ops. |
+| **ESLint `lint` target on `api`** | CI runs `lint` for affected apps | **Met** — `apps/api/eslint.config.mjs`, **`lint`** in `apps/api/project.json`, root **`npm run lint`** runs **`web`** + **`api`**. |
 | **MSW** for hook/API mocking in `web` tests | Test strategy (“preferred”) | **Not implemented** — tests use `fetch` mock / RTL patterns instead. *Acceptable MVP gap; add when hook tests need shared HTTP mocking.* |
 | **OpenAPI** from Fastify schemas | API doc phased plan (“after CRUD stabilizes”) | **Not implemented** (explicitly post-MVP phase in architecture). |
 | **Nightly** full test + E2E sweep | CI gates (“optional nightly”) | **Not implemented** — only PR/push `ci.yml`. *Optional per architecture.* |
@@ -85,7 +85,7 @@ Use this as seed material when you run **create-epics** / **correct-course** —
 3. **OpenAPI** generation from Zod/Fastify (`@fastify/swagger` + publish pipeline) per API documentation phased plan.  
 4. **Nightly** workflow (full `nx` graph test + E2E against Compose) per optional CI gate.  
 5. **npm audit / supply chain** chore or Dependabot policy (called out as known issue in MVP readiness).  
-6. **ESLint on `api`:** add **`@nx/eslint:lint`** (or root ESLint project refs) so `npm run lint` and CI can lint **`apps/api`** the same way as **`web`** — tracked as Story **`5-1`** (`5-1-add-eslint-target-for-api.md`).
+6. **ESLint on `api`:** **Done** (Story **`5-1`**) — `apps/api/eslint.config.mjs` + Nx **`lint`**; same pattern as **`web`**.
 
 ---
 

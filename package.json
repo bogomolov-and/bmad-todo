@@ -9,7 +9,7 @@
     "dev": "nx run-many -t serve -p web,api --parallel=2",
     "dev:stack": "docker compose up -d && nx run-many -t serve -p web,api --parallel=2",
     "build": "nx run-many -t build -p web,api",
-    "lint": "nx run web:lint",
+    "lint": "nx run-many -t lint -p web,api",
     "test": "nx run-many -t test -p web,api",
     "test:web": "nx run web:test",
     "test:api": "nx run api:test",

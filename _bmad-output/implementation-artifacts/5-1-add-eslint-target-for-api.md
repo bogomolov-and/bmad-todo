@@ -1,6 +1,6 @@
 # Story 5.1: Add ESLint target for API application
 
-Status: ready-for-dev
+Status: review
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -26,16 +26,16 @@ so that **`npm run lint` and CI lint both apps** without silent no-ops and we st
 
 ## Tasks / Subtasks
 
-- [ ] **AC1 — ESLint config** (AC: 1, 6)
-  - [ ] Add **`apps/api/eslint.config.mjs`** (Node + TypeScript flat config; no secrets).
-- [ ] **AC2 — Nx lint target** (AC: 2, 6)
-  - [ ] Add **`lint`** to **`apps/api/project.json`**; run **`nx run api:lint`** until clean.
-- [ ] **AC3 — Root lint script + README** (AC: 3, 6)
-  - [ ] **`package.json`** **`lint`** → both **`web`** and **`api`**; refresh README npm scripts row.
-- [ ] **AC4 — CI** (AC: 4, 6)
-  - [ ] Verify **`.github/workflows/ci.yml`** lint step behavior; adjust only if required.
-- [ ] **AC5 — Alignment doc** (AC: 5)
-  - [ ] Patch **`architecture-alignment-summary.md`** checklist.
+- [x] **AC1 — ESLint config** (AC: 1, 6)
+  - [x] Add **`apps/api/eslint.config.mjs`** (Node + TypeScript flat config; no secrets).
+- [x] **AC2 — Nx lint target** (AC: 2, 6)
+  - [x] Add **`lint`** to **`apps/api/project.json`**; run **`nx run api:lint`** until clean.
+- [x] **AC3 — Root lint script + README** (AC: 3, 6)
+  - [x] **`package.json`** **`lint`** → both **`web`** and **`api`**; refresh README npm scripts row.
+- [x] **AC4 — CI** (AC: 4, 6)
+  - [x] Verify **`.github/workflows/ci.yml`** lint step behavior; adjust only if required.
+- [x] **AC5 — Alignment doc** (AC: 5)
+  - [x] Patch **`architecture-alignment-summary.md`** checklist.
 
 ## Dev Notes
 
@@ -76,13 +76,58 @@ so that **`npm run lint` and CI lint both apps** without silent no-ops and we st
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (DS workflow)
 
 ### Debug Log References
 
+- Initial `eslint.config.mjs` block comment contained `**/.` which closed the `/**` comment early (`*/`); fixed with a single-line comment.
+
 ### Completion Notes List
 
+- Added **`apps/api/eslint.config.mjs`**: `@eslint/js` + `typescript-eslint` recommended, `globals.node` + `globals.vitest` for **`src/**/*.ts`**, ignores aligned with **`web`** (dist, coverage, `*.config.*`, vite config).
+- **`apps/api/project.json`**: **`lint`** target **`@nx/eslint:lint`** with **`apps/api/src/**/*.ts`**.
+- Root **`lint`** script: **`nx run-many -t lint -p web,api`**; README table updated.
+- **`ci.yml`**: already **`nx run-many -t lint -p web,api`** — no change; **`api:lint`** now runs real ESLint.
+- **`architecture-alignment-summary.md`**: checklist row **Met**; §5 item 6 marked done.
+- Verified: **`npm run lint`**, **`npm run check`**, **`npx nx run-many -t lint -p web,api`**.
+
 ### File List
+
+- `apps/api/eslint.config.mjs`
+- `apps/api/project.json`
+- `package.json`
+- `README.md`
+- `_bmad-output/implementation-artifacts/architecture-alignment-summary.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/5-1-add-eslint-target-for-api.md`
+
+## Senior Developer Review (AI)
+
+**Date:** 2026-04-28  
+**Outcome:** **Approve**
+
+### Acceptance audit (AC1–AC6)
+
+| AC | Verdict |
+|----|--------|
+| 1 Flat ESLint under `apps/api`, `src/**/*.ts`, ignores, no React plugins | **Met** — `apps/api/eslint.config.mjs` matches intent. |
+| 2 Nx `lint` target, `api:lint` clean | **Met** — `project.json` + `nx run api:lint` passes (re-checked in CR). |
+| 3 Root `lint` + README | **Met** — `package.json` `lint` runs web + api; README row updated. |
+| 4 CI | **Met** — `ci.yml` already `run-many -t lint -p web,api`. |
+| 5 Alignment doc | **Met** — checklist updated in prior DS. |
+| 6 Verification | **Met** — implied by green `api:lint`; re-run in CR succeeded. |
+
+### Blind Hunter (real defects)
+
+- **None found.** Config loads (single-line header avoids `*/` in block comments). No secrets or unsafe ignores beyond stated patterns.
+
+### Edge Case Hunter
+
+- **Low — Vitest globals on all `src/**/*.ts`:** `describe` / `it` / `expect` are globals for application files too, so typos that look like test calls in non-`*.spec` files would not be caught by `no-undef`. Optional follow-up: split ESLint `files` blocks so only `*.spec.ts` get `globals.vitest`.
+
+### Action items (blocking)
+
+- None.
 
 ## Project context reference
 
@@ -90,8 +135,10 @@ _(filled by dev agent)_
 
 ## Story completion status
 
-**ready-for-dev** — Run **`[DS]`** / **`dev-story`**, then **`[CR]`**.
+**done** — AI code review (**CR 5-1**) approved.
 
 ## Change Log
 
 - **2026-04-28:** Create-story (**CS**) — Story **5.1** API ESLint / Nx **`lint`**; sprint **`5-1` → `ready-for-dev`**; **Epic 5** opened (**in-progress**).
+- **2026-04-28:** Dev-story (**DS**) — ESLint flat config, Nx **`api:lint`**, root **`lint`**, README + alignment doc; **`npm run check`** green; status **review**.
+- **2026-04-28:** Code-review (**CR 5-1**) — Approve; optional note on scoping Vitest globals; status **done**.
